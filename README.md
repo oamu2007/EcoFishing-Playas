@@ -42,7 +42,9 @@ After funding all eleven cleanup projects, clearing the floating trash can bring
 
 To practice with stock gear, open [`tests/fish_timing_review.tscn`](tests/fish_timing_review.tscn) in Godot and press **F6**. Press **1** for a common fish, **2** for a rare fish, or **3** for a trophy. Each key starts a cast into a live swim route.
 
-Press **H** or click **Help** to reveal controls and contextual text. Open **Menu** or press **Esc** from play to pause. Use **Resume** or **Esc** to continue. **Start fresh** and **Quit to title** ask for confirmation before discarding progress. **Save** and **Load** are inactive. The background track continues across screens and sessions at a lower volume during pause. [Asset credits](docs/asset-credits.md) lists the music, effects, and fonts.
+Press **H** or click **Help** to reveal controls and contextual text. Open **Menu** or press **Esc** from play to pause. Use **Resume** or **Esc** to continue. Save to one of three local slots after fishing has settled, and load from pause or the title. **Start fresh** and **Quit to title** ask before discarding the current playthrough. The background track continues across screens and sessions at a lower volume during pause. [Asset credits](docs/asset-credits.md)
+
+The pause **Compendium** keeps fish and trash discoveries after sales and saves. Once you install the offshore net and land all four regular fish, choose **View Ending** in the compendium. The California sheephead is optional. The sunset is replayable, and **Return to play** or **Esc** resumes your session.
 
 The level's `TrashManager` exposes the starting band, arrival speed and cadence, stopping inset, population cap, seed, spacing, and catch radius in the Inspector. The HUD updates immediately while water clarity and ambient fish visibility ease toward the new state over 1.6 seconds. The `AmbientFish` node exposes reveal thresholds, fade width, tint, and nearshore route width. [Architecture notes](docs/architecture.md) describe the bindings and tuning.
 
@@ -71,12 +73,27 @@ godot --headless --path . --script res://tests/offshore_reach_smoke_test.gd
 godot --headless --path . --script res://tests/offshore_net_smoke_test.gd
 godot --headless --path . --script res://tests/session_flow_smoke_test.gd
 godot --headless --path . --script res://tests/trader_smoke_test.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/save_slots_smoke_test.gd -- write <fresh-absolute-test-directory>
+godot --headless --path . --fixed-fps 60 --script res://tests/save_slots_smoke_test.gd -- read <same-absolute-test-directory>
+godot --headless --path . --fixed-fps 60 --script res://tests/sunset_ending_smoke_test.gd -- <another-fresh-absolute-test-directory>
 godot --headless --path . --max-fps 60 --script res://tests/audio_smoke_test.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/playthrough_smoke_test.gd
 godot --headless --path . --max-fps 60 --script res://tests/startup_check.gd
 ```
 
-The playthrough test drives two seeded sessions at 1280 × 720 and 800 × 450 and reports the first discovery, offshore catch, pollution rebound, net purchase, and automatic payouts. Omit `--headless` to run the same route with rendering enabled or to run the audio smoke test with the system audio driver. To compile the water shader and capture comparison images, run `godot --path . --script res://tests/water_render_check.gd`. Captures go to the ignored `.godot/water_captures/` directory. The [implementation plan](docs/implementation-plan.md) records the playthroughs, GPU checks, and remaining manual checks.
+The playthrough test drives seeded sessions at 1280 × 720 and 800 × 450 through discovery, offshore fishing, pollution rebound, and the net purchase. Add `-- --ending` to finish the regular fish collection and play the sunset. Omit `--headless` for OpenGL rendering or the system audio driver. Run `godot --path . --script res://tests/water_render_check.gd` to compile the water shader and capture comparison images under the ignored `.godot/water_captures/` directory. [Implementation plan](docs/implementation-plan.md)
+
+## Windows release
+
+Use the official Godot 4.7.2 editor and matching export templates. From PowerShell in the repository, run the following commands.
+
+```powershell
+New-Item -ItemType Directory -Force 'exports/EcoFishing-Playas-Windows' | Out-Null
+godot --headless --path . --editor --import
+godot --headless --path . --export-release 'Windows Desktop' 'exports/EcoFishing-Playas-Windows/EcoFishing Playas.exe'
+```
+
+Keep the executable and PCK together. Package `docs/windows-controls.md` as the controls guide, `docs/asset-credits.md` with both OFL font license files, and the matching Godot engine license and third-party notices. [Windows launch and controls](docs/windows-controls.md) · [Godot license and notices](https://github.com/godotengine/godot/tree/4.7.2-stable)
 
 ## Project layout
 

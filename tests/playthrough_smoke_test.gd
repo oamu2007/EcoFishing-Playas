@@ -241,6 +241,38 @@ func _play_session(window: String) -> void:
 	if _check(_new_starter_times.size() >= 2, "Recurring starter-range supply was not observed"):
 		var mean_gap: float = (_new_starter_times.back() - _new_starter_times.front()) / (_new_starter_times.size() - 1)
 		print("Ingress %.1f px/s, cadence %.1fs. Starter arrivals %.1fs apart on average, longest %.1fs (%d observed)." % [_world.trash_manager.arrival_speed, _world.trash_manager.arrival_interval, mean_gap, longest_gap, _new_starter_times.size()])
+	if OS.get_cmdline_user_args().has("--ending"):
+		await _complete_ending()
+
+
+func _complete_ending() -> void:
+	for species: FishSpecies in _world.catchable_fish.species_catalog:
+		if species.rarity == FishSpecies.Rarity.TROPHY or _session.has_landed_fish(species.species_id):
+			continue
+		if not await _catch_fish(species, 0.0, 1800) or not await _sell():
+			return
+	if not _check(_session.can_view_ending() and _sack.fish_count == 0 and not _session.has_landed_fish(&"california_sheephead"),
+		"Regular catches and net failed to unlock the ending after sales"):
+		return
+	_key(KEY_ESCAPE)
+	await process_frame
+	_click_button(_pause.get_node("%Compendium"))
+	await process_frame
+	var compendium: CanvasLayer = _main.get_node("Compendium")
+	var view: Button = compendium.get_node("%ViewEnding")
+	_check(compendium.visible and view.is_visible_in_tree() and root.get_visible_rect().encloses(view.get_global_rect()), "View Ending was unavailable or clipped")
+	_click_button(view)
+	await process_frame
+	var ending: CanvasLayer = _main.get_node("SunsetEnding")
+	var back: Button = ending.get_node("%ReturnToPlay")
+	_check(ending.visible and not _session.can_process() and root.get_visible_rect().encloses(back.get_global_rect()), "Sunset did not open above the disabled live session")
+	var snapshot: Dictionary = _session.capture_state()
+	await _wait_ticks(125)
+	_check(_session.capture_state() == snapshot, "Progress changed while the sunset was playing")
+	_click_button(back)
+	await process_frame
+	_check(_session.can_process() and not ending.visible, "Ending return did not resume play")
+	print("Sunset played at %.1fs after all %d regular fish were landed and sold, with no trophy catch" % [_seconds_since(_start_ticks), _session.regular_fish_total()])
 
 
 func _purchase_and_watch_net() -> bool:
@@ -466,9 +498,9 @@ func _fish_near(point: Vector2) -> bool:
 	return false
 
 
-func _catch_fish(species: FishSpecies = null, minimum_reach: float = 0.0) -> bool:
+func _catch_fish(species: FishSpecies = null, minimum_reach: float = 0.0, maximum_attempts: int = 160) -> bool:
 	await _walk_to_shore()
-	for attempt: int in 160:
+	for attempt: int in maximum_attempts:
 		var target: CatchableFish = _fish_target(species, minimum_reach)
 		if target == null:
 			await _wait_ticks(20)

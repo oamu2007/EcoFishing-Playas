@@ -18,7 +18,7 @@ The release candidate has a refreshed playable character and a pause-menu compen
 
 ## Current checkpoint
 
-Continue with [Milestone 41](#milestone-41--release-verification-and-shareable-windows-build). The sunset ending is available from the compendium after the net and all four regular fish catches. Follow the roadmap execution workflow in [AGENTS.md](../AGENTS.md). The human timing, onboarding, listening, and second-device checks recorded in [M36](#milestone-36--integrated-playtest-and-regression-checks) carry forward to M41.
+[Milestones 37–41](#milestone-37--playable-character-art) are implemented and verified on the local Windows PC. The shareable build and the remaining manual checks are recorded under [Milestone 41](#milestone-41--release-verification-and-shareable-windows-build).
 
 ## Completed baseline
 
@@ -900,11 +900,28 @@ Test a save with the net and one missing regular species, and a save with all re
 
 ## Milestone 41 — Release verification and shareable Windows build
 
-**Planned.** A recipient can unpack the release folder and launch EcoFishing Playas from its executable without an editor or source checkout.
+**Verified November 30, 2026.** The Windows x86-64 release opens from its own directory with the executable and companion PCK. The export uses Godot 4.7.2.stable.official.ed1daf0bf and its matching official Windows release template.
 
 - Add a reproducible Windows desktop export preset using templates that match the project engine version. Package a release executable and any required game data together in one folder. Include a short launch and controls guide and the applicable asset credits and licenses. Keep generated builds and personal save data out of Git.
 - Verify the export from a clean folder outside the repository. Use a clean profile or a second machine when available. Check that the executable starts, all required art and audio load, actual saves go to per-user storage, and all three slots still load after closing and relaunching. Check the title, pause, trader, compendium, ending, and close flow.
 - Run the relevant Godot source checks and a release playthrough from New Game through the net and the optional ending without a trophy. Recheck the standalone water preview, existing visuals and audio, and small-window layout. Record the exact engine version, export target, release folder path, and any outstanding human or cross-device checks.
+
+**Release folder**
+
+`C:\Users\oamu2\Downloads\EcoFishing-Playas-Windows` contains `EcoFishing Playas.exe`, `EcoFishing Playas.pck`, `Controls.txt`, `Credits.md`, and the engine and font notices in `licenses\`. The tracked **Windows Desktop** export preset builds the executable and PCK with tests and generated output excluded. The delivered folder contains no save files.
+
+**Release verification**
+
+- The executable launched directly from the delivered folder and exited normally. A byte-identical copy outside the source checkout loaded the title and art in an isolated Windows profile on Intel Iris Xe with OpenGL 3.3 Compatibility. The copy created three slots in per-user storage, fully exited, and loaded all three after relaunch. The live UI also loaded a completed fixture with 0% pollution, displayed all four sold regular fish with the trophy still locked, played the sunset, and returned to the saved shoreline. The window closed normally.
+- The same Windows release executable ran against a separate verification PCK outside the checkout. The real-input route started at New Game and ran in both 1280 × 720 and 800 × 450. It used the trader, bought the offshore net at 608.3 game seconds, verified three automatic payouts at stable 0%, then landed and sold all four regular fish and watched the sunset at 770.3 game seconds with no trophy catch. Separate release processes also passed the three-slot write and read checks with distinct progression. The verification PCK is excluded from the deliverable.
+- Source import, startup and close, the fourteen focused smoke tests, the full input playthrough, and both save and ending suites passed. The standalone water preview rendered for 120 frames and the GPU comparison passed at 100%, 50%, and 0% pollution. The audio smoke test passed on Dummy and WASAPI.
+
+**Remaining manual checks**
+
+- Try rare and trophy timing by hand across repeated catches.
+- Ask a first-time player to try Help, the trader, fish timing, and the first three Sack trips.
+- Listen for the music loop seam and overlapping footstep, interface, and fishing cues.
+- Run the packaged game on a second Windows device to check startup, graphics, pacing, UI legibility, and audio.
 
 ## Scope guardrails
 
