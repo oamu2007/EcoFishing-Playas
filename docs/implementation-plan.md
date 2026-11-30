@@ -18,7 +18,7 @@ The release candidate has a refreshed playable character and a pause-menu compen
 
 ## Current checkpoint
 
-Start with [Milestone 37](#milestone-37--playable-character-art) using the verified M36 build at `36d9ae6`. Follow the roadmap execution workflow in [AGENTS.md](../AGENTS.md). The human timing, onboarding, listening, and second-device checks recorded in [M36](#milestone-36--integrated-playtest-and-regression-checks) carry forward to M41.
+Continue with [Milestone 38](#milestone-38--pause-menu-compendium). The M37 art is integrated over the verified M36 gameplay baseline at `36d9ae6`. Follow the roadmap execution workflow in [AGENTS.md](../AGENTS.md). The human timing, onboarding, listening, and second-device checks recorded in [M36](#milestone-36--integrated-playtest-and-regression-checks) carry forward to M41.
 
 ## Completed baseline
 
@@ -838,7 +838,7 @@ After the purchase, the three intercepted pieces added exactly 9 gold. Earlier d
 
 ## Milestone 37 — Playable character art
 
-**Next.** The player character has a more distinctive look that fits the existing illustrated coastline and remains readable during fishing.
+**Verified November 30, 2026.** The angler wears a rust jacket, patterned scarf, yellow cap, denim, and boots. Footfall-driven strides, idle breathing, and a braced casting and retrieval pose use the same artwork. The sunset scene can reuse its view from behind.
 
 - Redesign the character's silhouette, clothing, and palette within the established coastal style. Take creative liberty with the design. Give idle, walking, and fishing poses enough detail and motion to feel like the same character across activities.
 - Integrate the art with the existing movement and rod states. Preserve walk speed, collision, aiming, footprints, and the grip, rod tip, and line alignment for each rod and add-on. Prepare a matching pose or sprite that can be reused in the sunset scene.
@@ -847,6 +847,10 @@ After the purchase, the three intercepted pieces added exactly 9 gold. Earlier d
 **Verification**
 
 Review the silhouette and poses on land and against the shoreline at both test sizes. Walk, cast, wait, and retrieve with each rod tier and fitted add-ons. Check facing, grip and line alignment, collisions, and footprints against M36.
+
+- Godot 4.7.2 imported the character script and opened the title for 120 frames before the close request. Fishing, refinement, offshore reach, shop, and the full two-size playthrough passed. The playthrough reproduced M36's first gear, offshore catch, and net purchase times. The sandbox prevented writing the editor's global preferences during import.
+- OpenGL captures at 1280 × 720 and 800 × 450 showed the walking stride, footprints, rod grip, and waiting line in the actual level. The rendered check cast, waited, and retrieved with all three rod tiers and both add-ons fitted, and checked the grip anchor and add-on visibility. Early walking and fishing frames were shared for review.
+- Next, implement the compendium and track successful manual landings. Carry the reusable sunset pose to M40 and the remaining human and second-device checks to M41.
 
 ## Milestone 38 — Pause-menu compendium
 

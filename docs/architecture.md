@@ -23,6 +23,7 @@ Main (Node)
     │   ├── OffshoreNet (Node2D)
     │   ├── WorldBounds (StaticBody2D)
     │   ├── Player (CharacterBody2D)
+    │   │   ├── AnglerArt (Node2D)
     │   │   └── FishingRod (Node2D)
     │   ├── FishingShack (Node2D)
     │   ├── ShackShop (Node)
@@ -46,6 +47,8 @@ The level also creates footprint and splash nodes at runtime, plus a shader-back
 ### Implemented fishing composition
 
 `Player` owns a `FishingRod` and checks `is_active()` to lock movement outside `IDLE`. The rod owns an aiming pivot, a tip marker, separate `FishingLine` and `FishingHook` scenes, and a status label. The pivot rotates toward the world-space mouse position. The rod supplies the line with both world-space endpoints and the desired slack for its current state. `FishingLine` converts the endpoints to local coordinates and interpolates the slack of its visual curve through flight, landing, fish tension, and retrieval. The hook still owns catch geometry.
+
+`AnglerArt` draws the character from the player's actual movement, rod direction, grip position, and fishing state. Its stride and bracing motion are visual. The collision shape, rod origin and tip, and footprint sampling remain owned by their existing nodes. The art can also pose facing out to sea without a rod.
 
 The level derives an axis-aligned water rectangle from its rectangular ocean polygon and injects it into the rod. Translation/scaling is supported; rotated or nonrectangular water needs a polygon-based validator. Validation checks distance to water (140 px), a water target, and range (60–240 px for the starter rod), measured from the rod origin.
 

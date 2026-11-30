@@ -142,6 +142,14 @@ func get_hook_attachment() -> Node2D:
 	return _hook.visual
 
 
+func get_grip_position() -> Vector2:
+	return _pivot.to_global(Vector2(4.0, 0.0))
+
+
+func get_aim_direction() -> Vector2:
+	return _pivot.global_transform.x.normalized()
+
+
 func get_hook_water_position() -> Vector2:
 	return _hook.global_position
 
