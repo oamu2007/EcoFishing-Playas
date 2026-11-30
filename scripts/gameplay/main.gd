@@ -4,6 +4,7 @@ const SESSION_SCENE: PackedScene = preload("res://scenes/gameplay/session.tscn")
 const SessionScript = preload("res://scripts/gameplay/session.gd")
 const MenuScript = preload("res://scripts/ui/session_menu.gd")
 const PauseScript = preload("res://scripts/ui/pause_menu.gd")
+const CompendiumScript = preload("res://scripts/ui/compendium.gd")
 const AudioScript = preload("res://scripts/gameplay/game_audio.gd")
 
 var _session: SessionScript
@@ -12,6 +13,7 @@ var _closing_game: bool = false
 
 @onready var _menu: MenuScript = $SessionMenu
 @onready var _pause: PauseScript = $PauseMenu
+@onready var _compendium: CompendiumScript = $Compendium
 @onready var _audio: AudioScript = $GameAudio
 
 
@@ -22,6 +24,8 @@ func _ready() -> void:
 	_pause.restart_requested.connect(_request_start)
 	_pause.title_requested.connect(_request_title)
 	_pause.discard_cancelled.connect(_audio.play_cue.bind(AudioScript.Cue.CANCEL))
+	_pause.compendium_requested.connect(_open_compendium)
+	_compendium.back_requested.connect(_close_compendium)
 	_menu.open()
 
 
@@ -34,7 +38,12 @@ func _notification(what: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _pause.visible and event.is_action_pressed("ui_cancel"):
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	if _compendium.visible:
+		get_viewport().set_input_as_handled()
+		_close_compendium()
+	elif _pause.visible:
 		get_viewport().set_input_as_handled()
 		_pause.cancel_or_resume()
 
@@ -101,3 +110,13 @@ func _resume() -> void:
 	_audio.set_music_ducked(false)
 	_session.process_mode = Node.PROCESS_MODE_INHERIT
 	_session.set_hud_visible(true)
+
+
+func _open_compendium() -> void:
+	_pause.hide()
+	_compendium.open(_session)
+
+
+func _close_compendium() -> void:
+	_compendium.hide()
+	_pause.return_from_compendium()

@@ -10,12 +10,14 @@
 
 [sub_resource type="Resource" id="Resource_topsmelt"]
 script = ExtResource("2_species")
+species_id = &"topsmelt"
 title = "Topsmelt"
 spawn_weight = 50.0
 art = ExtResource("3_topsmelt")
 
 [sub_resource type="Resource" id="Resource_sardine"]
 script = ExtResource("2_species")
+species_id = &"pacific_sardine"
 title = "Pacific sardine"
 minimum_length_cm = 12
 maximum_length_cm = 25
@@ -25,6 +27,7 @@ art = ExtResource("4_sardine")
 
 [sub_resource type="Resource" id="Resource_surfperch"]
 script = ExtResource("2_species")
+species_id = &"barred_surfperch"
 title = "Barred surfperch"
 rarity = 1
 minimum_length_cm = 17
@@ -37,6 +40,7 @@ art = ExtResource("5_surfperch")
 
 [sub_resource type="Resource" id="Resource_bass"]
 script = ExtResource("2_species")
+species_id = &"kelp_bass"
 title = "Kelp bass"
 rarity = 1
 minimum_length_cm = 21
@@ -49,6 +53,7 @@ art = ExtResource("6_bass")
 
 [sub_resource type="Resource" id="Resource_sheephead"]
 script = ExtResource("2_species")
+species_id = &"california_sheephead"
 title = "California sheephead"
 rarity = 2
 minimum_length_cm = 55

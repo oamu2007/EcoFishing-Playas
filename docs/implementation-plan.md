@@ -18,7 +18,7 @@ The release candidate has a refreshed playable character and a pause-menu compen
 
 ## Current checkpoint
 
-Continue with [Milestone 38](#milestone-38--pause-menu-compendium). The M37 art is integrated over the verified M36 gameplay baseline at `36d9ae6`. Follow the roadmap execution workflow in [AGENTS.md](../AGENTS.md). The human timing, onboarding, listening, and second-device checks recorded in [M36](#milestone-36--integrated-playtest-and-regression-checks) carry forward to M41.
+Continue with [Milestone 39](#milestone-39--three-save-slots-and-load-ui). The pause compendium and the M37 angler are integrated over the verified M36 gameplay baseline at `36d9ae6`. Follow the roadmap execution workflow in [AGENTS.md](../AGENTS.md). The human timing, onboarding, listening, and second-device checks recorded in [M36](#milestone-36--integrated-playtest-and-regression-checks) carry forward to M41.
 
 ## Completed baseline
 
@@ -854,7 +854,7 @@ Review the silhouette and poses on land and against the shoreline at both test s
 
 ## Milestone 38 — Pause-menu compendium
 
-**Planned.** The pause menu opens a collection of all catchable fish species and trash types. The artwork fills in as the player lands each type for the first time.
+**Verified November 30, 2026.** The pause menu opens a collection of five fish species and three trash types. Successful manual landings reveal the artwork and details by stable ID. The ending hint tracks the net and four regular fish.
 
 - Add a **Compendium** button to pause. Show separate fish and trash entries using the existing artwork. Display caught entries in full color and uncaught entries as solid black silhouettes against a readable backdrop. Keep their names and details hidden until discovered.
 - Record successful manual landings by stable species or trash-type ID. Reuse the fish discovery state so the compendium and **New Fish!** reveal agree. Keep entries after items are sold. Failed catches and the net's automatic sales leave entries locked.
@@ -863,6 +863,9 @@ Review the silhouette and poses on land and against the shoreline at both test s
 **Verification**
 
 Open the compendium before and after catching and selling several fish and trash types. Confirm all uncaught entries have black silhouettes and repeats leave discoveries intact. Check that buying the net or intercepting trash never unlocks manual catch entries. Verify mouse, keyboard, and Esc navigation back to pause at both test sizes.
+
+- Godot 4.7.2 startup and the session, discovery, and offshore net checks passed. The discovery route verified an empty collection after failed timing, then color art and names for two fish and two manually landed trash types after sales. It checked repeat landings, trophy exclusion from the regular count, and return focus through mouse, Enter, and Escape at both sizes. The net check verified that intercepted types stayed locked.
+- OpenGL captures at 1280 × 720 and 800 × 450 verified the cards, hidden names, black silhouettes, and ending progress. Next, persist compendium history with the three save slots in M39. The ending action is scheduled for M40.
 
 ## Milestone 39 — Three save slots and load UI
 

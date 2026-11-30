@@ -6,6 +6,14 @@ signal interception_reached
 
 enum Kind { BOTTLE, CAN, BAG }
 
+const KIND_IDS: Array[StringName] = [&"bottle", &"can", &"bag"]
+const KIND_NAMES: Array[String] = ["Plastic bottle", "Can", "Plastic bag"]
+const KIND_ART: Array[Texture2D] = [
+	preload("res://assets/trader/bottle.svg"),
+	preload("res://assets/trader/can.svg"),
+	preload("res://assets/trader/bag.svg"),
+]
+
 @export var kind: Kind = Kind.BOTTLE
 @export_range(1, 30) var pollution_value: int = 5
 @export var bob_amplitude: float = 2.5
@@ -105,14 +113,11 @@ func _physics_process(delta: float) -> void:
 
 
 func display_name() -> String:
-	match kind:
-		Kind.BOTTLE:
-			return "Plastic bottle"
-		Kind.CAN:
-			return "Can"
-		Kind.BAG:
-			return "Plastic bag"
-	return "Trash"
+	return KIND_NAMES[kind]
+
+
+func kind_id() -> StringName:
+	return KIND_IDS[kind]
 
 
 func can_hook() -> bool:
@@ -120,9 +125,4 @@ func can_hook() -> bool:
 
 
 func inventory_art() -> Texture2D:
-	match kind:
-		Kind.CAN:
-			return preload("res://assets/trader/can.svg")
-		Kind.BAG:
-			return preload("res://assets/trader/bag.svg")
-	return preload("res://assets/trader/bottle.svg")
+	return KIND_ART[kind]

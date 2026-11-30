@@ -4,6 +4,7 @@ signal resume_requested
 signal restart_requested
 signal title_requested
 signal discard_cancelled
+signal compendium_requested
 
 enum Confirmation { NONE, RESTART, TITLE }
 
@@ -19,6 +20,7 @@ var _transition_pending: bool = false
 @onready var _quit: Button = %QuitToTitle
 @onready var _cancel: Button = %CancelDiscard
 @onready var _confirm: Button = %ConfirmDiscard
+@onready var _compendium: Button = %Compendium
 
 
 func _ready() -> void:
@@ -27,6 +29,7 @@ func _ready() -> void:
 	_quit.pressed.connect(_ask_to_discard.bind(Confirmation.TITLE))
 	_cancel.pressed.connect(_cancel_discard)
 	_confirm.pressed.connect(_confirm_discard)
+	_compendium.pressed.connect(compendium_requested.emit)
 
 
 func open() -> void:
@@ -44,6 +47,11 @@ func cancel_or_resume() -> void:
 		resume_requested.emit()
 	else:
 		_cancel_discard()
+
+
+func return_from_compendium() -> void:
+	show()
+	_show_actions(_compendium)
 
 
 func _show_actions(focus: Button) -> void:

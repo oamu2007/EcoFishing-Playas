@@ -3,6 +3,7 @@ extends Resource
 
 enum Rarity { COMMON, RARE, TROPHY }
 
+@export var species_id: StringName
 @export var title: String = "Fish"
 @export var rarity: Rarity = Rarity.COMMON
 @export_range(1, 100) var minimum_length_cm: int = 10

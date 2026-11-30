@@ -45,6 +45,7 @@ func _exercise() -> void:
 	rod._process(rod.equipped_cast_duration())
 	rod._process(rod.fish_timing_duration)
 	_check(not reveal.visible and world.sack.fish_count == 0 and _cues.count(AudioScript.Cue.FISH_DISCOVERY) == 0, "A timing escape marked the species discovered")
+	await _check_compendium(main, false)
 
 	for slot: int in world.sack.capacity:
 		world.sack.store("Trash", slot, false)
@@ -94,6 +95,20 @@ func _exercise() -> void:
 	await create_timer(1.1).timeout
 	_land_fixture_fish(world, reveal, KEY_3)
 	_check(not reveal.visible and _cues.count(AudioScript.Cue.TROPHY_DISCOVERY) == 1, "Repeat trophy replayed the discovery")
+	world.shop.sell_all()
+	var trash_ids: Array[StringName] = []
+	for index: int in 2:
+		var spot_on_water: Vector2 = rod.global_position + Vector2(161.0, -42.0 + index * 84.0)
+		world.trash_manager._add_item(spot_on_water, false)
+		var item: OceanTrash = world.trash_manager.items.back()
+		rod._start_cast(item.global_position)
+		rod._process(rod.equipped_cast_duration())
+		_check(item.hooked, "Compendium fixture did not hook its trash")
+		trash_ids.append(item.kind_id())
+		_reel(rod)
+	world.shop.sell_all()
+	_check(world.sack.item_count == 0 and session.has_landed_trash(trash_ids[0]) and session.has_landed_trash(trash_ids[1]), "Manual trash history disappeared when sold")
+	await _check_compendium(main, true, trash_ids)
 	_key(KEY_ESCAPE)
 	pause.get_node("%Restart").pressed.emit()
 	pause.get_node("%ConfirmDiscard").pressed.emit()
@@ -108,6 +123,40 @@ func _exercise() -> void:
 	_check(not reveal.visible and world.can_process(), "Enter did not dismiss discovery")
 	await audio.prepare_shutdown()
 	main.free()
+
+
+func _check_compendium(main: Node, discovered: bool, trash_ids: Array[StringName] = []) -> void:
+	var pause: CanvasLayer = main.get_node("PauseMenu")
+	var compendium: CanvasLayer = main.get_node("Compendium")
+	_key(KEY_ESCAPE)
+	var open: Button = pause.get_node("%Compendium")
+	await process_frame
+	_click(open.get_global_rect().get_center())
+	await process_frame
+	var fish: HBoxContainer = compendium.get_node("%Fish")
+	var trash: HBoxContainer = compendium.get_node("%Trash")
+	var back: Button = compendium.get_node("%Back")
+	_check(compendium.visible and not pause.visible and back.has_focus(), "Click did not open or focus the compendium")
+	_check(root.get_visible_rect().encloses(fish.get_global_rect()) and root.get_visible_rect().encloses(trash.get_global_rect()), "Collection cards overflowed the viewport")
+	_check(fish.get_child_count() == 5 and trash.get_child_count() == 3, "Collection omitted a species or trash type")
+	for card: Control in fish.get_children() + trash.get_children():
+		var known: bool = discovered and (card.name in [&"topsmelt", &"california_sheephead"] or card.name in trash_ids)
+		var art: TextureRect = card.find_child("Art", true, false)
+		var caption: Label = card.find_child("Caption", true, false)
+		_check(art.texture != null and art.self_modulate == (Color.WHITE if known else Color.BLACK)
+			and (caption.text != "Undiscovered") == known, "Collection showed the wrong artwork or title for %s" % card.name)
+	var progress: Label = compendium.get_node("%Progress")
+	_check(progress.text.contains("Still needed") and progress.text.contains("1/4" if discovered else "0/4"), "Ending progress included the trophy or missed regular fish")
+	if discovered and DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().has("--capture-compendium"):
+		await RenderingServer.frame_post_draw
+		DirAccess.make_dir_recursive_absolute("res://.godot/compendium_captures")
+		root.get_texture().get_image().save_png("res://.godot/compendium_captures/compendium-%d.png" % root.size.x)
+	if discovered:
+		_key(KEY_ENTER)
+	else:
+		_key(KEY_ESCAPE)
+	_check(not compendium.visible and pause.visible and open.has_focus(), "Back did not return focus to pause")
+	_key(KEY_ESCAPE)
 
 
 func _land_fixture_fish(world: LevelScript, reveal: RevealScript, key: Key, expected_scale: float = 0.0) -> void:
@@ -145,6 +194,9 @@ func _key(code: Key, echo: bool = false) -> void:
 	event.echo = echo
 	event.pressed = true
 	root.push_input(event, true)
+	if not echo:
+		event.pressed = false
+		root.push_input(event, true)
 
 
 func _click(point: Vector2) -> void:

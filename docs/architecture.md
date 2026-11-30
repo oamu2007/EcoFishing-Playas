@@ -11,6 +11,7 @@ Main (Node)
 ├── GameAudio (Node)
 ├── SessionMenu (CanvasLayer)
 ├── PauseMenu (CanvasLayer)
+├── Compendium (CanvasLayer)
 └── Session (Node, created when a session starts)
     ├── World (Node2D)
     │   ├── Environment (Node2D)
@@ -72,6 +73,8 @@ The rod emits `state_changed`, `hook_landed`, `fish_timing_finished`, `retrieval
 ### Compact interface
 
 The compact HUD shows live pollution, Sack usage, and gear tiers. The coin display sits above it. H or the Help button toggles the control guide, situational prompts, status messages, and the rod label. The fish timing dial and full-Sack popup work independently of Help. The HUD listens for casts and rejected cast attempts and starts one timer when the Sack is full. Repeated attempts restart the timer. Opening a slot clears the popup. Informational controls ignore mouse input and the Menu button consumes its own clicks.
+
+The pause compendium reads the session's successful manual landings by fish species and trash kind ID. The first fish landing opens the discovery reveal from the same history. Sack sales and net interceptions go through the shop and leave catch history intact. The compendium uses the world catalog for its cards and counts regular fish separately from the trophy for ending progress.
 
 Swept detection samples each item's current physics position rather than solving continuous relative motion for moving trash. At the configured gentle current speed this keeps the implementation small; unusually fast currents would need relative-motion sweeps. The shoreline/water validator still assumes this axis-aligned rectangular level.
 

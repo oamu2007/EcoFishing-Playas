@@ -69,6 +69,12 @@ focus_mode = 0
 disabled = true
 text = "Save · Coming later"
 
+[node name="Compendium" type="Button" parent="Shade/Center/Panel/Margin/Stack/PauseActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 37)
+layout_mode = 2
+text = "Compendium"
+
 [node name="QuitToTitle" type="Button" parent="Shade/Center/Panel/Margin/Stack/PauseActions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 37)

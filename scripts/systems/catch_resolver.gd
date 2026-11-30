@@ -3,6 +3,7 @@ extends Node
 signal catch_hooked(type_name: String)
 signal catches_returned(count: int, type_name: String)
 signal fish_landed(species: FishSpecies, length_cm: int, sale_value: int)
+signal trash_landed(kind_id: StringName)
 
 const ATTACHMENT_COLUMNS: Array[float] = [0.0, -22.0, 22.0, -44.0, 44.0]
 
@@ -136,6 +137,8 @@ func _on_retrieval_completed(_point: Vector2) -> void:
 		if target is CatchableFish:
 			landed_fish = target
 			fish_value = sale_value
+		elif target is OceanTrash:
+			trash_landed.emit(target.kind_id())
 		if count == 0:
 			type_name = label
 		count += 1

@@ -198,6 +198,7 @@ func _verify_crossing(item: OceanTrash) -> void:
 	item._physics_process(1.0)
 	_manager._physics_process(0.0)
 	_check(_shop.coins == coins + value and _world.sack.free_slots == 0, "Crossing paid again or used Sack capacity")
+	_check(not _session.has_landed_trash(item.kind_id()), "Automatic interception unlocked a manual trash discovery")
 
 
 func _verify_reset() -> void:
