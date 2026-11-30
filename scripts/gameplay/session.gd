@@ -130,6 +130,11 @@ func has_offshore_net() -> bool:
 	return _world.shop.offshore_net_installed
 
 
+func can_view_ending() -> bool:
+	var total: int = regular_fish_total()
+	return has_offshore_net() and total > 0 and regular_fish_landed() == total
+
+
 func prepare_restore() -> void:
 	var world: LevelScript = $World
 	world.start_with_trash = false

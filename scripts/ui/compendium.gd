@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 signal back_requested
+signal ending_requested
 
 const SessionScript = preload("res://scripts/gameplay/session.gd")
 
@@ -10,6 +11,7 @@ var _card_backdrop: StyleBoxFlat = StyleBoxFlat.new()
 @onready var _trash: HBoxContainer = %Trash
 @onready var _progress: Label = %Progress
 @onready var _back: Button = %Back
+@onready var _view_ending: Button = %ViewEnding
 
 
 func _ready() -> void:
@@ -18,6 +20,7 @@ func _ready() -> void:
 	_card_backdrop.set_border_width_all(1)
 	_card_backdrop.set_corner_radius_all(8)
 	_back.pressed.connect(back_requested.emit)
+	_view_ending.pressed.connect(ending_requested.emit)
 
 
 func open(session: SessionScript) -> void:
@@ -37,6 +40,7 @@ func open(session: SessionScript) -> void:
 	_progress.text = "Offshore net · %s     |     Regular fish landed · %d/%d" % [
 		net_status, session.regular_fish_landed(), session.regular_fish_total(),
 	]
+	_view_ending.visible = session.can_view_ending()
 	show()
 	_back.grab_focus()
 

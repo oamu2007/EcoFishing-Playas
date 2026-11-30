@@ -13,6 +13,7 @@ Main (Node)
 ├── PauseMenu (CanvasLayer)
 ├── Compendium (CanvasLayer)
 ├── SaveSlotPicker (CanvasLayer)
+├── SunsetEnding (CanvasLayer)
 └── Session (Node, created when a session starts)
     ├── World (Node2D)
     │   ├── Environment (Node2D)
@@ -76,6 +77,8 @@ The rod emits `state_changed`, `hook_landed`, `fish_timing_finished`, `retrieval
 The compact HUD shows live pollution, Sack usage, and gear tiers. The coin display sits above it. H or the Help button toggles the control guide, situational prompts, status messages, and the rod label. The fish timing dial and full-Sack popup work independently of Help. The HUD listens for casts and rejected cast attempts and starts one timer when the Sack is full. Repeated attempts restart the timer. Opening a slot clears the popup. Informational controls ignore mouse input and the Menu button consumes its own clicks.
 
 The pause compendium reads the session's successful manual landings by fish species and trash kind ID. The first fish landing opens the discovery reveal from the same history. Sack sales and net interceptions go through the shop and leave catch history intact. The compendium uses the world catalog for its cards and counts regular fish separately from the trophy for ending progress.
+
+The sunset action becomes available when the session has both the installed offshore net and every regular fish ID. The ending is a separate canvas above the live session. It reuses `AnglerArt` in a scene with animated foam, reflection, and dusk lighting. Main keeps the session disabled during playback and resumes it on Return to play or Escape. Save data needs no ending flag because eligibility follows the restored history and purchases.
 
 ### Local saves
 

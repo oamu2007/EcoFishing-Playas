@@ -8,6 +8,7 @@ const CompendiumScript = preload("res://scripts/ui/compendium.gd")
 const AudioScript = preload("res://scripts/gameplay/game_audio.gd")
 const SlotPickerScript = preload("res://scripts/ui/save_slot_picker.gd")
 const SaveSlots = preload("res://scripts/systems/save_slots.gd")
+const EndingScript = preload("res://scripts/ui/sunset_ending.gd")
 
 var _session: SessionScript
 var _starting_session: bool = false
@@ -20,6 +21,7 @@ var _last_saved_state: Dictionary = {}
 @onready var _pause: PauseScript = $PauseMenu
 @onready var _compendium: CompendiumScript = $Compendium
 @onready var _slot_picker: SlotPickerScript = $SaveSlotPicker
+@onready var _ending: EndingScript = $SunsetEnding
 @onready var _audio: AudioScript = $GameAudio
 
 
@@ -35,6 +37,8 @@ func _ready() -> void:
 	_pause.save_requested.connect(_open_slot_picker.bind(true))
 	_pause.load_requested.connect(_open_slot_picker.bind(false))
 	_compendium.back_requested.connect(_close_compendium)
+	_compendium.ending_requested.connect(_open_ending)
+	_ending.return_requested.connect(_close_ending)
 	_slot_picker.slot_requested.connect(_select_save_slot)
 	_slot_picker.back_requested.connect(_close_slot_picker)
 	_menu.open()
@@ -51,7 +55,10 @@ func _notification(what: int) -> void:
 func _input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel"):
 		return
-	if _slot_picker.visible:
+	if _ending.visible:
+		get_viewport().set_input_as_handled()
+		_close_ending()
+	elif _slot_picker.visible:
 		get_viewport().set_input_as_handled()
 		if not _starting_session:
 			_slot_picker.go_back()
@@ -122,8 +129,12 @@ func _open_pause() -> void:
 func _resume() -> void:
 	if _starting_session or not _pause.visible or _session == null:
 		return
-	_audio.play_cue(AudioScript.Cue.CANCEL)
 	_pause.hide()
+	_continue_play()
+
+
+func _continue_play() -> void:
+	_audio.play_cue(AudioScript.Cue.CANCEL)
 	_audio.set_music_ducked(false)
 	_session.process_mode = Node.PROCESS_MODE_INHERIT
 	_session.set_hud_visible(true)
@@ -137,6 +148,18 @@ func _open_compendium() -> void:
 func _close_compendium() -> void:
 	_compendium.hide()
 	_pause.return_from_compendium()
+
+
+func _open_ending() -> void:
+	if not _compendium.visible or _session == null or not _session.can_view_ending():
+		return
+	_compendium.hide()
+	_ending.open()
+
+
+func _close_ending() -> void:
+	_ending.dismiss()
+	_continue_play()
 
 
 func _open_slot_picker(saving: bool) -> void:

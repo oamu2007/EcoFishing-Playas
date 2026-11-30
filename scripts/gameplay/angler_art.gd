@@ -66,7 +66,11 @@ func _draw() -> void:
 
 	var shoulder: Vector2 = chest + Vector2(-side * 8.0, -11.0)
 	var free_hand: Vector2 = chest + Vector2(-side * 13.0 + step * 4.0, 0.0)
-	_draw_sleeve(shoulder, free_hand + Vector2(side * 2.0, -5.0), free_hand, JACKET_SHADE)
+	var free_elbow: Vector2 = free_hand + Vector2(side * 2.0, -5.0)
+	if _looking_away:
+		free_hand = chest + Vector2(-9.0, 2.0)
+		free_elbow = chest + Vector2(-15.0, -3.0)
+	_draw_sleeve(shoulder, free_elbow, free_hand, JACKET_SHADE)
 
 	draw_set_transform(chest, 0.0, Vector2(side, 1.0))
 	_outline([Vector2(-11, -11), Vector2(-6, -16), Vector2(5, -16), Vector2(11, -11), Vector2(10, 4), Vector2(6, 7), Vector2(-8, 6), Vector2(-11, 2)], JACKET)
@@ -88,6 +92,9 @@ func _draw() -> void:
 	shoulder = chest + Vector2(side * 7.0, -10.0)
 	var hand: Vector2 = _grip if _with_rod else chest + Vector2(side * 11.0, 1.0)
 	var elbow: Vector2 = shoulder.lerp(hand, 0.45) + Vector2(side * (4.0 + _effort * 3.0), 5.0)
+	if _looking_away:
+		hand = chest + Vector2(10.0, 2.0)
+		elbow = chest + Vector2(15.5, -3.0)
 	_draw_sleeve(shoulder, elbow, hand, JACKET_LIGHT)
 
 

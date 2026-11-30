@@ -75,6 +75,16 @@ text = "Sunset ending"
 theme_override_font_sizes/font_size = 17
 text = "Install the final offshore trash net and land every regular fish. The trophy is optional."
 
-[node name="Progress" type="Label" parent="Shade/Center/Panel/Margin/Stack"]
+[node name="EndingActions" type="HBoxContainer" parent="Shade/Center/Panel/Margin/Stack"]
+
+[node name="Progress" type="Label" parent="Shade/Center/Panel/Margin/Stack/EndingActions"]
 unique_name_in_owner = true
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 16
+
+[node name="ViewEnding" type="Button" parent="Shade/Center/Panel/Margin/Stack/EndingActions"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(140, 38)
+theme_type_variation = &"FieldPrimary"
+text = "View Ending"

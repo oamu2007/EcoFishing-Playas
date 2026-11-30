@@ -18,7 +18,7 @@ The release candidate has a refreshed playable character and a pause-menu compen
 
 ## Current checkpoint
 
-Continue with [Milestone 40](#milestone-40--optional-sunset-ending). All three source-game save slots survived a full quit and relaunch. Follow the roadmap execution workflow in [AGENTS.md](../AGENTS.md). The human timing, onboarding, listening, and second-device checks recorded in [M36](#milestone-36--integrated-playtest-and-regression-checks) carry forward to M41.
+Continue with [Milestone 41](#milestone-41--release-verification-and-shareable-windows-build). The sunset ending is available from the compendium after the net and all four regular fish catches. Follow the roadmap execution workflow in [AGENTS.md](../AGENTS.md). The human timing, onboarding, listening, and second-device checks recorded in [M36](#milestone-36--integrated-playtest-and-regression-checks) carry forward to M41.
 
 ## Completed baseline
 
@@ -885,7 +885,7 @@ Save distinct progress in all three slots, fully exit, relaunch, and load each s
 
 ## Milestone 40 — Optional sunset ending
 
-**Planned.** Once the final offshore trash net is purchased and all regular fish species have been landed, the compendium offers **View Ending**. The California sheephead is optional.
+**Verified November 30, 2026.** The compendium offers **View Ending** after all four regular fish are landed and the offshore net is installed. The animated sunset follows the angler overlooking the cleaned coast. Return to play and Escape resume the same session, and the ending can be replayed.
 
 - Use the existing catch history and net purchase state for the unlock. Count previous landings even after items are sold. Keep eligibility independent of trash completion, trophy ownership, and purchase order. Leave the player in control of when to watch.
 - Create a short animated scene of the redesigned player character looking out at the beach sunset, proud of the cleanup. Use the established coastline, water motion, and color palette as a base. Share an early still or short preview before the animation is polished.
@@ -894,6 +894,9 @@ Save distinct progress in all three slots, fully exit, relaunch, and load each s
 **Verification**
 
 Test a save with the net and one missing regular species, and a save with all regular fish and no net. Both stay locked. Unlock in either order once both requirements are met, with no sheephead catch. Open, return from, replay, and reload the ending, and confirm that play resumes with progression intact.
+
+- The Godot 4.7.2 checks loaded both incomplete saves and confirmed they stayed locked. The last regular catch after the net and the net purchase after all four regular catches both unlocked playback. The fixture sold all fish before opening the ending and never caught the California sheephead.
+- Headless and OpenGL runs checked return, replay, and restored eligibility with wallet, live debris, net progression, and movement frozen during playback. An early still was shared, and rendered checks covered 1280 × 720 and 800 × 450. Next, run the natural catch route on the Windows export and verify release packaging.
 
 ## Milestone 41 — Release verification and shareable Windows build
 

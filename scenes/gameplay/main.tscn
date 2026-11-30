@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/ui/session_menu.tscn" id="2_menu"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/components/game_audio.tscn" id="4_audio"]
 [ext_resource type="PackedScene" path="res://scenes/ui/compendium.tscn" id="5_compendium"]
 [ext_resource type="PackedScene" path="res://scenes/ui/save_slot_picker.tscn" id="6_slots"]
+[ext_resource type="PackedScene" path="res://scenes/ui/sunset_ending.tscn" id="7_ending"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
@@ -19,3 +20,5 @@ script = ExtResource("1_main")
 [node name="Compendium" parent="." instance=ExtResource("5_compendium")]
 
 [node name="SaveSlotPicker" parent="." instance=ExtResource("6_slots")]
+
+[node name="SunsetEnding" parent="." instance=ExtResource("7_ending")]
