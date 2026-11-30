@@ -9,6 +9,7 @@ const ShackPanelScript = preload("res://scripts/ui/shack_panel.gd")
 const CoinBalanceScript = preload("res://scripts/ui/coin_balance.gd")
 const FishRevealScript = preload("res://scripts/ui/fish_reveal.gd")
 const AudioScript = preload("res://scripts/gameplay/game_audio.gd")
+const SaveData = preload("res://scripts/systems/save_data.gd")
 
 var _discovered_fish: Dictionary[StringName, bool] = {}
 var _discovered_trash: Dictionary[StringName, bool] = {}
@@ -127,6 +128,79 @@ func regular_fish_landed() -> int:
 
 func has_offshore_net() -> bool:
 	return _world.shop.offshore_net_installed
+
+
+func prepare_restore() -> void:
+	var world: LevelScript = $World
+	world.start_with_trash = false
+	world.hide()
+	$World/Player/Camera2D.enabled = false
+	$HUD.hide()
+	$CoinBalance.hide()
+	process_mode = Node.PROCESS_MODE_DISABLED
+
+
+func activate_restored_session() -> void:
+	var camera: Camera2D = $World/Player/Camera2D
+	camera.enabled = true
+	camera.make_current()
+	camera.reset_smoothing()
+	_world.show()
+	_coin_balance.show()
+	process_mode = Node.PROCESS_MODE_INHERIT
+	set_hud_visible(true)
+
+
+func can_save() -> bool:
+	return not _world.rod.is_active() and not _world.catches.has_held_catch() and \
+		not _fish_reveal.visible and not _shack_panel.visible and not get_viewport().gui_is_dragging()
+
+
+func capture_state() -> Dictionary:
+	return {
+		"world": _world.capture_state(), "fish_ids": _discovered_fish.keys(),
+		"trash_ids": _discovered_trash.keys(), "help": _hud.is_help_enabled(),
+	}
+
+
+func can_restore_state(data: Dictionary) -> bool:
+	if not SaveData.has_types(data, {
+		"world": TYPE_DICTIONARY, "fish_ids": TYPE_ARRAY, "trash_ids": TYPE_ARRAY, "help": TYPE_BOOL,
+	}):
+		return false
+	var catalog: Dictionary[StringName, FishSpecies] = _world.catchable_fish.species_by_id()
+	if not _valid_ids(data.fish_ids, catalog.keys()) or not _valid_ids(data.trash_ids, OceanTrash.KIND_IDS):
+		return false
+	if not _world.can_restore_state(data.world, catalog):
+		return false
+	for entry: Dictionary in data.world.sack:
+		var discoveries: Array = data.fish_ids if entry.fish else data.trash_ids
+		if not discoveries.has(entry.id):
+			return false
+	return true
+
+
+func _valid_ids(ids: Array, catalog: Array) -> bool:
+	if ids.size() > catalog.size():
+		return false
+	var seen: Dictionary[StringName, bool] = {}
+	for id: Variant in ids:
+		if not id is StringName or not catalog.has(id) or seen.has(id):
+			return false
+		seen[id] = true
+	return true
+
+
+func restore_state(data: Dictionary) -> bool:
+	if not can_restore_state(data):
+		return false
+	for id: StringName in data.fish_ids:
+		_discovered_fish[id] = true
+	for id: StringName in data.trash_ids:
+		_discovered_trash[id] = true
+	_world.restore_state(data.world, _world.catchable_fish.species_by_id())
+	_hud.set_help_enabled(data.help)
+	return true
 
 
 func _close_fish_reveal() -> void:

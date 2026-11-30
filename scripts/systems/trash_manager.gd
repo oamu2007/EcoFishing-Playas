@@ -7,6 +7,7 @@ signal trash_collected(item_id: int)
 signal trash_intercepted(item: OceanTrash, sale_value: int)
 
 const TRASH_SCENE: PackedScene = preload("res://scenes/gameplay/trash.tscn")
+const SaveData = preload("res://scripts/systems/save_data.gd")
 
 @export_range(0, 100) var initial_item_count: int = 6
 @export_range(0, 100) var maximum_active_items: int = 12
@@ -35,7 +36,7 @@ var _clock: float = 0.0
 var _spawned_count: int = 0
 
 
-func initialize(rod: FishingRod, shore_start: Vector2, shore_end: Vector2) -> void:
+func initialize(rod: FishingRod, shore_start: Vector2, shore_end: Vector2, spawn_initial: bool = true) -> void:
 	if _rod != null:
 		return
 	_rod = rod
@@ -49,8 +50,9 @@ func initialize(rod: FishingRod, shore_start: Vector2, shore_end: Vector2) -> vo
 		minf(_stop_band.y, _shore_x + starter_band.y)
 	)
 	_drift_limits = Vector2(maxf(_safe_water.position.y, shore_start.y), minf(_safe_water.end.y, shore_end.y))
-	for index: int in range(mini(initial_item_count, maximum_active_items)):
-		_spawn(initial_band, false)
+	if spawn_initial:
+		for index: int in range(mini(initial_item_count, maximum_active_items)):
+			_spawn(initial_band, false)
 
 
 func _physics_process(delta: float) -> void:
@@ -121,16 +123,9 @@ func _stop_is_clear(point: Vector2, moving_item: OceanTrash = null) -> bool:
 
 
 func _add_item(point: Vector2, incoming: bool) -> void:
-	var item: OceanTrash = TRASH_SCENE.instantiate()
-	item.kind = (_spawned_count % OceanTrash.Kind.size()) as OceanTrash.Kind
-	item.pollution_value = pollution_per_item
-	item.sale_value = trash_sale_value
-	item.landed.connect(_on_item_landed)
-	item.catch_radius = item_catch_radius
-	item.bob_phase = _rng.randf_range(0.0, TAU)
+	var kind: OceanTrash.Kind = (_spawned_count % OceanTrash.Kind.size()) as OceanTrash.Kind
+	var item: OceanTrash = _create_item(kind, pollution_per_item, trash_sale_value, _rng.randf_range(0.0, TAU))
 	_spawned_count += 1
-	add_child(item)
-	items.append(item)
 	var speed: float = _rng.randf_range(4.0, 8.0)
 	if incoming:
 		var entry_x: float = _rod.water_bounds.end.x + offscreen_margin
@@ -145,6 +140,19 @@ func _add_item(point: Vector2, incoming: bool) -> void:
 		item.configure_drift(_drift_limits, speed, _rng.randf_range(0.0, TAU))
 		_on_item_arrived(item)
 	trash_spawned.emit(item)
+
+
+func _create_item(kind: OceanTrash.Kind, points: int, quote: int, bob_phase: float) -> OceanTrash:
+	var item: OceanTrash = TRASH_SCENE.instantiate()
+	item.kind = kind
+	item.pollution_value = points
+	item.sale_value = quote
+	item.bob_phase = bob_phase
+	item.catch_radius = item_catch_radius
+	item.landed.connect(_on_item_landed)
+	add_child(item)
+	items.append(item)
+	return item
 
 
 func _on_item_arrived(item: OceanTrash) -> void:
@@ -171,3 +179,82 @@ func _remove_item(item: OceanTrash) -> void:
 	items.erase(item)
 	_arrival_fractions.erase(item)
 	trash_collected.emit(item.get_instance_id())
+
+
+func capture_state() -> Dictionary:
+	var records: Array[Dictionary] = []
+	for item: OceanTrash in items:
+		var record: Dictionary = item.capture_state()
+		record.fraction = _arrival_fractions.get(item, 0.0)
+		records.append(record)
+	return {"clock": _clock, "rng": _rng.state, "count": _spawned_count, "band": _stop_band, "items": records}
+
+
+func can_restore_state(data: Dictionary, net_installed: bool, net_x: float) -> bool:
+	if not SaveData.has_types(data, {
+		"clock": TYPE_FLOAT, "rng": TYPE_INT, "count": TYPE_INT, "band": TYPE_VECTOR2, "items": TYPE_ARRAY,
+	}):
+		return false
+	if not SaveData.number_in(data.clock, 0.0, arrival_interval) or not SaveData.integer_in(data.count, data.items.size(), 0x7FFFFFFF):
+		return false
+	if data.items.size() > maximum_active_items + int(net_installed):
+		return false
+	var water: Rect2 = _rod.water_bounds.grow(1.0)
+	var arrival_bounds: Rect2 = water
+	arrival_bounds.size.x += offscreen_margin
+	var band: Vector2 = data.band
+	if not band.is_finite() or band.x < water.position.x or band.x > band.y or band.y > water.end.x:
+		return false
+	for item: Variant in data.items:
+		if not item is Dictionary or not SaveData.has_types(item, {
+			"id": TYPE_STRING_NAME, "position": TYPE_VECTOR2, "stop": TYPE_VECTOR2,
+			"in_water": TYPE_BOOL, "arriving": TYPE_BOOL, "intercept": TYPE_BOOL,
+			"points": TYPE_INT, "quote": TYPE_INT, "bob": TYPE_FLOAT, "elapsed": TYPE_FLOAT,
+			"speed": TYPE_FLOAT, "center": TYPE_FLOAT, "amplitude": TYPE_FLOAT, "phase": TYPE_FLOAT,
+			"fraction": TYPE_FLOAT,
+		}):
+			return false
+		var point: Vector2 = item.position
+		if not OceanTrash.KIND_IDS.has(item.id) or not SaveData.point_in(point, arrival_bounds):
+			return false
+		if not SaveData.integer_in(item.points, 1, PollutionSystem.MAX_FLOATING_POINTS) or not SaveData.integer_in(item.quote, 0, 100):
+			return false
+		if not SaveData.number_in(item.bob, 0.0, TAU + 0.001) or not SaveData.number_in(item.elapsed, 0.0, TAU + 0.001) or not SaveData.number_in(item.phase, 0.0, TAU + 0.001):
+			return false
+		if not SaveData.number_in(item.speed, 0.0, 20.0) or not SaveData.number_in(item.amplitude, 0.0, 80.0) or not SaveData.number_in(item.center, water.position.y, water.end.y):
+			return false
+		if not SaveData.number_in(item.fraction, -0.001, 1.001) or not Vector2(item.stop).is_finite():
+			return false
+		if item.in_water != (point.x <= _rod.water_bounds.end.x):
+			return false
+		if item.arriving:
+			var stop: Vector2 = item.stop
+			if not SaveData.point_in(stop, water) or not is_equal_approx(stop.y, point.y) or (not item.intercept and point.x < stop.x):
+				return false
+			if item.intercept != (net_installed and point.x >= net_x):
+				return false
+		elif not item.in_water or item.intercept:
+			return false
+	return true
+
+
+func restore_state(data: Dictionary, net_x: float) -> Vector2:
+	_clock = data.clock
+	_rng.state = data.rng
+	_spawned_count = data.count
+	_stop_band = data.band
+	_net_x = net_x
+	for record: Dictionary in data.items:
+		var kind: OceanTrash.Kind = OceanTrash.KIND_IDS.find(record.id) as OceanTrash.Kind
+		var item: OceanTrash = _create_item(kind, record.points, record.quote, record.bob)
+		item.restore_motion(record, _drift_limits, arrival_speed, _rod.water_bounds.end.x)
+		if item.in_water:
+			_on_item_arrived(item)
+		else:
+			item.entered_water.connect(_on_item_arrived.bind(item))
+		if record.intercept:
+			_aim_at_net(item)
+		elif item.is_arriving:
+			_arrival_fractions[item] = record.fraction
+		trash_spawned.emit(item)
+	return _drift_limits

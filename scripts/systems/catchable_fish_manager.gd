@@ -5,6 +5,7 @@ signal fish_spawned(fish: CatchableFish)
 signal fish_departed(fish: CatchableFish)
 
 const FISH_SCENE: PackedScene = preload("res://scenes/gameplay/catchable_fish.tscn")
+const SaveData = preload("res://scripts/systems/save_data.gd")
 
 @export var species_catalog: Array[FishSpecies] = []
 @export var spawn_seed: int = 202610
@@ -126,17 +127,23 @@ func _route_is_clear(center: Vector2) -> bool:
 
 
 func _add_fish(center: Vector2, species: FishSpecies, fixed_length_cm: int = 0) -> CatchableFish:
+	var length: int = fixed_length_cm if fixed_length_cm > 0 else _rng.randi_range(species.minimum_length_cm, species.maximum_length_cm)
+	var visitor: CatchableFish = _create_visitor(species, length)
+	visitor.configure_visit(center, swim_radius, _rng.randf_range(0.0, TAU), _rng.randf_range(swim_speed.x, swim_speed.y))
+	fish_spawned.emit(visitor)
+	return visitor
+
+
+func _create_visitor(species: FishSpecies, length: int) -> CatchableFish:
 	var visitor: CatchableFish = FISH_SCENE.instantiate()
 	visitor.species = species
-	visitor.length_cm = fixed_length_cm if fixed_length_cm > 0 else _rng.randi_range(species.minimum_length_cm, species.maximum_length_cm)
+	visitor.length_cm = length
 	visitor.catch_radius = fish_catch_radius
 	visitor.lifetime = fish_lifetime
 	visitor.visit_ended.connect(_on_fish_visit_ended)
 	visitor.landed.connect(_on_fish_landed)
 	add_child(visitor)
-	visitor.configure_visit(center, swim_radius, _rng.randf_range(0.0, TAU), _rng.randf_range(swim_speed.x, swim_speed.y))
 	fish.append(visitor)
-	fish_spawned.emit(visitor)
 	return visitor
 
 
@@ -159,3 +166,48 @@ func _on_fish_visit_ended(visitor: CatchableFish) -> void:
 
 func _on_fish_landed(target: FishingTarget) -> void:
 	fish.erase(target as CatchableFish)
+
+
+func species_by_id() -> Dictionary[StringName, FishSpecies]:
+	var catalog: Dictionary[StringName, FishSpecies] = {}
+	for species: FishSpecies in species_catalog:
+		catalog[species.species_id] = species
+	return catalog
+
+
+func capture_state() -> Dictionary:
+	var visitors: Array[Dictionary] = []
+	for visitor: CatchableFish in fish:
+		visitors.append(visitor.capture_visit())
+	return {"clock": _clock, "rng": _rng.state, "visitors": visitors}
+
+
+func can_restore_state(data: Dictionary, catalog: Dictionary[StringName, FishSpecies]) -> bool:
+	if not SaveData.has_types(data, {"clock": TYPE_FLOAT, "rng": TYPE_INT, "visitors": TYPE_ARRAY}):
+		return false
+	if not SaveData.number_in(data.clock, 0.0, spawn_interval) or data.visitors.size() > maximum_active_fish:
+		return false
+	for visit: Variant in data.visitors:
+		if not visit is Dictionary or not SaveData.has_types(visit, {
+			"id": TYPE_STRING_NAME, "length": TYPE_INT, "center": TYPE_VECTOR2, "radius": TYPE_VECTOR2,
+			"phase": TYPE_FLOAT, "speed": TYPE_FLOAT, "elapsed": TYPE_FLOAT,
+		}):
+			return false
+		var species: FishSpecies = catalog.get(visit.id)
+		if species == null or not SaveData.integer_in(visit.length, species.minimum_length_cm, species.maximum_length_cm):
+			return false
+		var radius: Vector2 = visit.radius
+		if not radius.is_equal_approx(swim_radius) or not SaveData.point_in(visit.center - radius, _rod.water_bounds) or not SaveData.point_in(visit.center + radius, _rod.water_bounds):
+			return false
+		if not SaveData.number_in(visit.phase, 0.0, TAU + 0.001) or not SaveData.number_in(visit.speed, swim_speed.x - 0.001, swim_speed.y + 0.001) or not SaveData.number_in(visit.elapsed, 0.0, fish_lifetime):
+			return false
+	return true
+
+
+func restore_state(data: Dictionary, catalog: Dictionary[StringName, FishSpecies]) -> void:
+	_clock = data.clock
+	_rng.state = data.rng
+	for record: Dictionary in data.visitors:
+		var visitor: CatchableFish = _create_visitor(catalog[record.id], record.length)
+		visitor.restore_visit(record)
+		fish_spawned.emit(visitor)

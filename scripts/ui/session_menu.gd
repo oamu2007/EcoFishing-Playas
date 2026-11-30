@@ -1,17 +1,20 @@
 extends CanvasLayer
 
 signal start_requested
+signal load_requested
 
 const ShorelineIllustration = preload("res://scripts/ui/shoreline_illustration.gd")
 
 var _feedback_tweens: Dictionary[Button, Tween] = {}
 
 @onready var _start: Button = %StartSession
+@onready var _load: Button = %Load
 @onready var _shoreline: ShorelineIllustration = %Shoreline
 
 
 func _ready() -> void:
 	_start.pressed.connect(start_requested.emit)
+	_load.pressed.connect(load_requested.emit)
 	_start.mouse_entered.connect(_animate_button.bind(_start, 1.014))
 	_start.mouse_exited.connect(_animate_button.bind(_start, 1.0))
 	_start.button_down.connect(_animate_button.bind(_start, 0.98))
@@ -22,6 +25,7 @@ func _ready() -> void:
 func open() -> void:
 	_start.text = "New Game"
 	_start.disabled = false
+	_load.disabled = false
 	show()
 	_shoreline.set_motion_active(true)
 	_start.grab_focus()
@@ -29,7 +33,15 @@ func open() -> void:
 
 func set_transition_pending() -> void:
 	_start.disabled = true
+	_load.disabled = true
 	_start.text = "Opening shoreline…"
+
+
+func set_slot_picker_open(value: bool) -> void:
+	_start.disabled = value
+	_load.disabled = value
+	if not value:
+		_load.grab_focus()
 
 
 func dismiss() -> void:

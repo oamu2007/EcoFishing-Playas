@@ -5,6 +5,8 @@ signal restart_requested
 signal title_requested
 signal discard_cancelled
 signal compendium_requested
+signal save_requested
+signal load_requested
 
 enum Confirmation { NONE, RESTART, TITLE }
 
@@ -21,6 +23,9 @@ var _transition_pending: bool = false
 @onready var _cancel: Button = %CancelDiscard
 @onready var _confirm: Button = %ConfirmDiscard
 @onready var _compendium: Button = %Compendium
+@onready var _save: Button = %Save
+@onready var _load: Button = %Load
+@onready var _save_help: Label = %SaveHelp
 
 
 func _ready() -> void:
@@ -30,12 +35,16 @@ func _ready() -> void:
 	_cancel.pressed.connect(_cancel_discard)
 	_confirm.pressed.connect(_confirm_discard)
 	_compendium.pressed.connect(compendium_requested.emit)
+	_save.pressed.connect(save_requested.emit)
+	_load.pressed.connect(load_requested.emit)
 
 
-func open() -> void:
+func open(can_save: bool = true) -> void:
 	_transition_pending = false
 	_cancel.disabled = false
 	_confirm.disabled = false
+	_save.disabled = not can_save
+	_save_help.visible = not can_save
 	show()
 	_show_actions(_resume)
 
@@ -52,6 +61,11 @@ func cancel_or_resume() -> void:
 func return_from_compendium() -> void:
 	show()
 	_show_actions(_compendium)
+
+
+func return_from_slot_picker(saving: bool) -> void:
+	show()
+	_show_actions(_save if saving else _load)
 
 
 func _show_actions(focus: Button) -> void:

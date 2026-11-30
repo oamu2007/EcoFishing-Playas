@@ -35,6 +35,10 @@ func unregister_target(target: FishingTarget) -> void:
 	_targets.erase(target)
 
 
+func has_held_catch() -> bool:
+	return not _caught.is_empty()
+
+
 func _on_hook_landed(point: Vector2) -> void:
 	if _rod.state != FishingRod.State.WAITING or not _caught.is_empty() or _sack.free_slots <= 0:
 		return
@@ -128,7 +132,14 @@ func _on_retrieval_completed(_point: Vector2) -> void:
 			continue
 		var label: String = target.display_name()
 		var sale_value: int = maxi(0, target.sale_price())
-		if not _sack.store(label, sale_value, target is CatchableFish, target.inventory_art()):
+		var catch_id: StringName
+		var length_cm: int = 0
+		if target is CatchableFish and target.species != null:
+			catch_id = target.species.species_id
+			length_cm = target.length_cm
+		elif target is OceanTrash:
+			catch_id = target.kind_id()
+		if not _sack.store(label, sale_value, target is CatchableFish, target.inventory_art(), catch_id, length_cm):
 			push_error("A reserved catch could not fit in the Sack")
 			if target is CatchableFish:
 				target.escape()

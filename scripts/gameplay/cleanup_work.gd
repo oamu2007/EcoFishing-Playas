@@ -28,6 +28,17 @@ func site_for_project(project: CleanupProject) -> SiteScript:
 	return _sites.get(project.site_id)
 
 
+func has_site(id: StringName) -> bool:
+	return _sites.has(id)
+
+
+func restore_completed(ids: Array) -> void:
+	for id: StringName in ids:
+		var site: SiteScript = _sites[id]
+		site.start()
+		site.advance(site.duration)
+
+
 func set_trader_open(value: bool) -> void:
 	_trader_open = value
 	_continue_work()

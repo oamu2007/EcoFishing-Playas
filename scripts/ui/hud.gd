@@ -80,7 +80,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _toggle_help() -> void:
-	_help.visible = not _help.visible
+	set_help_enabled(not _help.visible)
+
+
+func set_help_enabled(value: bool) -> void:
+	_help.visible = value
 	_help_button.button_pressed = _help.visible
 	_update_help_layers()
 	help_visibility_changed.emit(_help.visible)

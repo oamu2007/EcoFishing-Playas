@@ -7,6 +7,8 @@ signal offshore_net_purchased
 signal sale_completed
 signal purchase_completed
 
+const SaveData = preload("res://scripts/systems/save_data.gd")
+
 @export var rod_upgrades: Array[RodUpgrade] = []
 @export var rod_add_ons: Array[RodAddOn] = []
 @export var sack_upgrades: Array[SackUpgrade] = []
@@ -20,6 +22,7 @@ var offshore_net_installed: bool = false
 var _sack: Sack
 var _rod: FishingRod
 var _pollution: PollutionSystem
+var _starter_capacity: int
 var _completed_projects: Dictionary[int, bool] = {}
 var _owned_rod_add_ons: Dictionary[Vector2i, bool] = {}
 
@@ -28,6 +31,7 @@ func initialize(sack: Sack, rod: FishingRod, pollution: PollutionSystem) -> void
 	_sack = sack
 	_rod = rod
 	_pollution = pollution
+	_starter_capacity = sack.capacity
 
 
 func sell_all() -> int:
@@ -55,15 +59,19 @@ func buy_rod(index: int) -> bool:
 		return false
 	coins -= upgrade.cost
 	rod_tier += 1
+	_equip_rod(upgrade)
+	purchases_changed.emit()
+	purchase_completed.emit()
+	return true
+
+
+func _equip_rod(upgrade: RodUpgrade) -> void:
 	_rod.maximum_cast_range = upgrade.cast_range
 	_rod.cast_duration = upgrade.cast_time
 	_rod.retrieval_duration = upgrade.retrieval_time
 	_rod.trash_per_cast = upgrade.trash_limit
 	_rod.set_rod_art(upgrade.art)
 	_apply_rod_add_ons()
-	purchases_changed.emit()
-	purchase_completed.emit()
-	return true
 
 
 func rod_title(tier: int) -> String:
@@ -159,4 +167,73 @@ func buy_offshore_net() -> bool:
 
 func credit_intercepted_trash(value: int) -> void:
 	coins += value
+	purchases_changed.emit()
+
+
+func capture_state() -> Dictionary:
+	var project_ids: Array[StringName] = []
+	for index: int in cleanup_projects.size():
+		if is_cleanup_complete(index):
+			project_ids.append(cleanup_projects[index].site_id)
+	return {
+		"coins": coins, "rod": rod_tier, "sack": sack_tier,
+		"add_ons": _owned_rod_add_ons.keys(), "projects": project_ids, "net": offshore_net_installed,
+	}
+
+
+func can_restore_state(data: Dictionary) -> bool:
+	if not SaveData.has_types(data, {
+		"coins": TYPE_INT, "rod": TYPE_INT, "sack": TYPE_INT, "add_ons": TYPE_ARRAY,
+		"projects": TYPE_ARRAY, "net": TYPE_BOOL,
+	}):
+		return false
+	if not SaveData.integer_in(data.coins, 0, 0x7FFFFFFF) or not SaveData.integer_in(data.rod, 0, rod_upgrades.size()) or not SaveData.integer_in(data.sack, 0, sack_upgrades.size()):
+		return false
+	if data.projects.size() > cleanup_projects.size() or data.add_ons.size() > (data.rod + 1) * rod_add_ons.size():
+		return false
+	if data.net and (data.projects.size() != cleanup_projects.size() or offshore_net_cost <= 0):
+		return false
+	var seen_projects: Dictionary[StringName, bool] = {}
+	for id: Variant in data.projects:
+		if not id is StringName or seen_projects.has(id):
+			return false
+		var known: bool = cleanup_projects.any(func(project: CleanupProject) -> bool: return project.site_id == id)
+		if not known:
+			return false
+		seen_projects[id] = true
+	var seen_add_ons: Dictionary[Vector2i, bool] = {}
+	for pair: Variant in data.add_ons:
+		if not pair is Vector2i or seen_add_ons.has(pair):
+			return false
+		if not SaveData.integer_in(pair.x, 0, data.rod) or not SaveData.integer_in(pair.y, 0, rod_add_ons.size() - 1):
+			return false
+		seen_add_ons[pair] = true
+	return true
+
+
+func capacity_for_tier(tier: int) -> int:
+	return _starter_capacity if tier == 0 else sack_upgrades[tier - 1].capacity
+
+
+func restore_state(data: Dictionary) -> void:
+	coins = data.coins
+	rod_tier = data.rod
+	sack_tier = data.sack
+	offshore_net_installed = data.net
+	_owned_rod_add_ons.clear()
+	for pair: Vector2i in data.add_ons:
+		_owned_rod_add_ons[pair] = true
+	_completed_projects.clear()
+	for index: int in cleanup_projects.size():
+		var project: CleanupProject = cleanup_projects[index]
+		if data.projects.has(project.site_id):
+			_completed_projects[index] = true
+			_pollution.remove_permanent(project.pollution_reduction)
+	if offshore_net_installed:
+		_pollution.disable_floating_pollution()
+	if rod_tier > 0:
+		_equip_rod(rod_upgrades[rod_tier - 1])
+	else:
+		_apply_rod_add_ons()
+	_sack.expand(capacity_for_tier(sack_tier))
 	purchases_changed.emit()

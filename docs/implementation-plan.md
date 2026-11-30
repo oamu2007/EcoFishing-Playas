@@ -18,7 +18,7 @@ The release candidate has a refreshed playable character and a pause-menu compen
 
 ## Current checkpoint
 
-Continue with [Milestone 39](#milestone-39--three-save-slots-and-load-ui). The pause compendium and the M37 angler are integrated over the verified M36 gameplay baseline at `36d9ae6`. Follow the roadmap execution workflow in [AGENTS.md](../AGENTS.md). The human timing, onboarding, listening, and second-device checks recorded in [M36](#milestone-36--integrated-playtest-and-regression-checks) carry forward to M41.
+Continue with [Milestone 40](#milestone-40--optional-sunset-ending). All three source-game save slots survived a full quit and relaunch. Follow the roadmap execution workflow in [AGENTS.md](../AGENTS.md). The human timing, onboarding, listening, and second-device checks recorded in [M36](#milestone-36--integrated-playtest-and-regression-checks) carry forward to M41.
 
 ## Completed baseline
 
@@ -869,7 +869,7 @@ Open the compendium before and after catching and selling several fish and trash
 
 ## Milestone 39 — Three save slots and load UI
 
-**Planned.** Players can save from pause and load from the title screen or pause using up to three local slots.
+**Verified November 30, 2026.** Three local slots are available through Load on title and Save or Load on pause. Each slot uses two checksummed generations, retaining the last valid copy during a write. A fresh session validates and restores the chosen snapshot before replacing live play.
 
 - Replace the inactive controls with a slot picker. Show empty and occupied slots and give occupied saves a timestamp and short progress summary. Confirm overwrites and loading over unsaved play. Keep New Game independent of saved slots. Disable loading from empty or unreadable slots and provide a clear error if any save operation fails.
 - Store a versioned snapshot in Godot's per-user data directory. Preserve wallet and Sack contents, fish details and sale quotes, gear tiers and per-rod add-ons, purchased cleanup projects, net ownership, fish and trash discoveries, and the player position and world state needed to resume coherently. Derive ending eligibility from the restored catch history and net ownership.
@@ -878,6 +878,10 @@ Open the compendium before and after catching and selling several fish and trash
 **Verification**
 
 Save distinct progress in all three slots, fully exit, relaunch, and load each slot. Compare inventory, quotes, gold, equipment, discoveries, projects, net behavior, and pollution before and after loading. Check full slots, overwrite and load confirmation, a malformed or missing file, interrupted writes, active fishing, and New Game without affecting saved slots. Verify that loading a completed net preserves stable 0% and the next interception credits only once.
+
+- Separate Godot 4.7.2 processes wrote three distinct slots at 1280 × 720, exited, then loaded all three through the title at 800 × 450. The save route passed headless and on OpenGL. It verified exact quotes and fish lengths, a full Sack, sold discoveries in the compendium, individual rod add-ons, completed cleanup sites, player position, live trash and fish, pollution, and the next net payout. The slot tests use a dedicated directory.
+- Overwrite and unsaved-load confirmations, a failed write, a truncated generation, an unreadable or missing slot, and a missing file after the picker opened behaved as expected. The session check confirmed Save is disabled during active fishing, and New Game left occupied slots intact.
+- Next, connect restored regular-fish history and net ownership to the sunset ending. Repeat the three-slot relaunch check with the Windows export during M41.
 
 ## Milestone 40 — Optional sunset ending
 

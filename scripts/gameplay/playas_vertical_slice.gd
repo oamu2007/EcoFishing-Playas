@@ -12,9 +12,12 @@ const CatchResolverScript = preload("res://scripts/systems/catch_resolver.gd")
 const CleanupWorkScript = preload("res://scripts/gameplay/cleanup_work.gd")
 const OffshoreNetScript = preload("res://scripts/gameplay/offshore_net.gd")
 const SandShader: Shader = preload("res://shaders/sand.gdshader")
+const SaveData = preload("res://scripts/systems/save_data.gd")
 
+var start_with_trash: bool = true
 var shore_start: Vector2
 var shore_end: Vector2
+var _walkable_bounds: Rect2
 
 @onready var pollution: PollutionSystem = $PollutionSystem
 @onready var trash_manager: TrashManager = $TrashManager
@@ -46,6 +49,10 @@ func _ready() -> void:
 	var top: Rect2 = _shape_bounds($WorldBounds/Top)
 	var bottom: Rect2 = _shape_bounds($WorldBounds/Bottom)
 	var rod_offset: Vector2 = rod.global_position - _player.global_position
+	var left: Rect2 = _shape_bounds($WorldBounds/Left)
+	var walkable_min: Vector2 = Vector2(left.end.x, top.end.y) - (body.position - _player.global_position)
+	var walkable_max: Vector2 = Vector2(barrier.position.x, bottom.position.y) - (body.end - _player.global_position)
+	_walkable_bounds = Rect2(walkable_min, walkable_max - walkable_min).grow(1.0)
 	var shore_x: float = barrier.position.x - (body.end.x - _player.global_position.x) - 2.0 + rod_offset.x
 	shore_start = Vector2(shore_x, top.end.y - (body.position.y - _player.global_position.y) + 2.0 + rod_offset.y)
 	shore_end = Vector2(shore_x, bottom.position.y - (body.end.y - _player.global_position.y) - 2.0 + rod_offset.y)
@@ -58,7 +65,7 @@ func _ready() -> void:
 	catches.initialize(rod, sack)
 	trash_manager.trash_spawned.connect(catches.register_target)
 	trash_manager.trash_intercepted.connect(_on_trash_intercepted)
-	trash_manager.initialize(rod, shore_start, shore_end)
+	trash_manager.initialize(rod, shore_start, shore_end, start_with_trash)
 	catchable_fish.fish_spawned.connect(catches.register_target)
 	catchable_fish.fish_departed.connect(catches.unregister_target)
 	catchable_fish.initialize(pollution, rod, shore_start, shore_end)
@@ -120,6 +127,46 @@ func set_shop_open(value: bool) -> void:
 	_player.input_locked = value
 	rod.input_locked = value
 	cleanup_work.set_trader_open(value)
+
+
+func capture_state() -> Dictionary:
+	return {
+		"position": _player.global_position, "shop": shop.capture_state(), "sack": sack.capture_state(),
+		"trash": trash_manager.capture_state(), "fish": catchable_fish.capture_state(),
+		"removed": pollution.trash_collected,
+	}
+
+
+func can_restore_state(data: Dictionary, catalog: Dictionary[StringName, FishSpecies]) -> bool:
+	if not SaveData.has_types(data, {
+		"position": TYPE_VECTOR2, "shop": TYPE_DICTIONARY, "sack": TYPE_ARRAY,
+		"trash": TYPE_DICTIONARY, "fish": TYPE_DICTIONARY, "removed": TYPE_INT,
+	}):
+		return false
+	if not SaveData.point_in(data.position, _walkable_bounds) or data.removed < 0 or not shop.can_restore_state(data.shop):
+		return false
+	for id: StringName in data.shop.projects:
+		if not cleanup_work.has_site(id):
+			return false
+	return sack.can_restore_state(data.sack, shop.capacity_for_tier(data.shop.sack), catalog) and \
+		trash_manager.can_restore_state(data.trash, data.shop.net, _offshore_net.global_position.x) and \
+		data.removed <= data.trash.count - data.trash.items.size() and \
+		catchable_fish.can_restore_state(data.fish, catalog)
+
+
+func restore_state(data: Dictionary, catalog: Dictionary[StringName, FishSpecies]) -> void:
+	_player.global_position = data.position
+	_footprints.configure(_player)
+	shop.restore_state(data.shop)
+	sack.restore_state(data.sack, catalog)
+	cleanup_work.restore_completed(data.shop.projects)
+	var net_x: float = _offshore_net.global_position.x if shop.offshore_net_installed else -INF
+	var span: Vector2 = trash_manager.restore_state(data.trash, net_x)
+	if shop.offshore_net_installed:
+		_offshore_net.deploy(span, true)
+	catchable_fish.restore_state(data.fish, catalog)
+	pollution.trash_collected = data.removed
+	_water.set_visual_target(pollution.normalized_pollution, true)
 
 
 func _shape_bounds(collider: CollisionShape2D) -> Rect2:

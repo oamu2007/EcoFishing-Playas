@@ -16,12 +16,13 @@ var _cue_gold: int = 0
 @onready var _sale_cue: Label = $SaleCue
 
 
-func deploy(world_span: Vector2) -> void:
+func deploy(world_span: Vector2, immediate: bool = false) -> void:
 	_span = world_span - Vector2.ONE * global_position.y
-	modulate.a = 0.0
+	modulate.a = 1.0 if immediate else 0.0
 	show()
 	queue_redraw()
-	create_tween().tween_property(self, "modulate:a", 1.0, deploy_seconds)
+	if not immediate:
+		create_tween().tween_property(self, "modulate:a", 1.0, deploy_seconds)
 
 
 func show_sale(world_point: Vector2, value: int) -> void:

@@ -55,26 +55,10 @@ layout_mode = 2
 theme_type_variation = &"TitlePrimary"
 text = "New Game"
 
-[node name="FutureActions" type="HBoxContainer" parent="Body/Actions"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Save" type="Button" parent="Body/Actions/FutureActions"]
+[node name="Load" type="Button" parent="Body/Actions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 size_flags_horizontal = 3
-focus_mode = 0
-theme_type_variation = &"TitleQuiet"
-disabled = true
-text = "Save · Coming later"
-
-[node name="Load" type="Button" parent="Body/Actions/FutureActions"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-theme_type_variation = &"TitleQuiet"
-disabled = true
-text = "Load · Coming later"
+theme_type_variation = &"TitlePrimary"
+text = "Load Game"

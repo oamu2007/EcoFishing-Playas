@@ -126,3 +126,26 @@ func can_hook() -> bool:
 
 func inventory_art() -> Texture2D:
 	return KIND_ART[kind]
+
+
+func capture_state() -> Dictionary:
+	return {
+		"id": kind_id(), "position": global_position, "stop": _stop,
+		"in_water": in_water, "arriving": is_arriving, "intercept": is_finite(_interception_x),
+		"points": pollution_value, "quote": sale_value, "bob": bob_phase, "elapsed": fmod(_elapsed, TAU),
+		"speed": drift_speed, "center": _drift_center, "amplitude": _drift_amplitude, "phase": _drift_phase,
+	}
+
+
+func restore_motion(data: Dictionary, drift_limits: Vector2, arrival_speed: float, water_edge: float) -> void:
+	_stop = data.stop
+	if data.arriving:
+		configure_arrival(data.position.x, data.stop, arrival_speed, water_edge, drift_limits, data.speed, data.phase)
+	global_position = data.position
+	in_water = data.in_water
+	drift_speed = data.speed
+	_drift_center = data.center
+	_drift_amplitude = data.amplitude
+	_drift_phase = data.phase
+	_elapsed = data.elapsed
+	visual.position.y = sin(_elapsed * 2.0 + bob_phase) * bob_amplitude

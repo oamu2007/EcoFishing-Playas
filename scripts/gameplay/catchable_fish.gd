@@ -81,3 +81,15 @@ func escape() -> void:
 
 func can_hook() -> bool:
 	return _elapsed < lifetime and super.can_hook()
+
+
+func capture_visit() -> Dictionary:
+	return {
+		"id": species.species_id, "length": length_cm, "center": swim_center, "radius": _swim_radius,
+		"phase": _swim_phase, "speed": _swim_speed, "elapsed": _elapsed,
+	}
+
+
+func restore_visit(data: Dictionary) -> void:
+	_elapsed = data.elapsed
+	configure_visit(data.center, data.radius, data.phase, data.speed)

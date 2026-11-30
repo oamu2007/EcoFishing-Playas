@@ -34,9 +34,7 @@ func _run() -> void:
 	_resume = _pause.get_node("%Resume")
 	await process_frame
 	_check(_menu.visible and _start.has_focus() and _start.text == "New Game" and not _main.has_node("Session"), "Launch did not focus New Game before creating gameplay")
-	_check_placeholder(_menu.get_node("%Save"))
-	_check_placeholder(_menu.get_node("%Load"))
-	_check(not _main.has_node("Session"), "A startup placeholder created a session")
+	_check(_menu.get_node_or_null("%Save") == null and not _menu.get_node("%Load").disabled, "Title did not offer Load independently of New Game")
 	_press_button(_start)
 	_start.pressed.emit()
 	await process_frame
@@ -57,8 +55,7 @@ func _run() -> void:
 		await process_frame
 		var restart: Button = _pause.get_node("%Restart")
 		_check(_pause.visible and _resume.has_focus() and restart.text == "Start fresh", "Pause menu did not show labeled resume and reset actions")
-		_check_placeholder(_pause.get_node("%Save"))
-		_check(_pause.visible and _main.get_node("Session") == session and _resume.has_focus(), "A pause placeholder changed the session or keyboard focus")
+		_check(not _pause.get_node("%Save").disabled and not _pause.get_node("%Load").disabled, "Idle pause did not offer Save and Load")
 		_press_button(restart)
 		await process_frame
 		_check(_pause.get_node("%CancelDiscard").has_focus() and _main.get_node("Session") == session, "Restart discarded a session before confirmation")
@@ -83,11 +80,6 @@ func _run() -> void:
 			world.trash_manager._physics_process(world.trash_manager.arrival_interval)
 	await _verify_quit_to_title()
 	await _finish()
-
-
-func _check_placeholder(button: Button) -> void:
-	_check(button.disabled and button.focus_mode == Control.FOCUS_NONE and button.text.contains("Coming later"), "Save or Load was not clearly inactive")
-	_press_button(button)
 
 
 func _verify_quit_to_title() -> void:
@@ -153,6 +145,7 @@ func _verify_onboarding(session: Node, world: LevelScript) -> void:
 	_check(hint.text.contains("reel in"), "Onboarding omitted retrieval cue")
 	_press_button(hud.get_node("MenuButton"))
 	_check(_pause.visible and rod.state == FishingRod.State.WAITING, "Menu click reeled in the waiting hook")
+	_check(_pause.get_node("%Save").disabled and _pause.get_node("%SaveHelp").is_visible_in_tree(), "Active cast did not show the save boundary")
 	await process_frame
 	_mouse_click(Vector2(928, 520))
 	_check(rod.state == FishingRod.State.WAITING, "Click on the pause backdrop reached fishing")
