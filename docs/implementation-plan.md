@@ -1,6 +1,6 @@
 # Vertical slice implementation plan
 
-The `roadmap-implementation` branch starts from playable revision `f812046` on `feature/dynamic-water`. Revisions `0ee166b`, `97b5709`, `d91844c`, and `e53893c` record the verified checkpoints through M12, M18, M25, and M30. M31–M36 build on the M30 checkpoint.
+The `roadmap-implementation` branch starts from playable revision `f812046` on `feature/dynamic-water`. Revisions `0ee166b`, `97b5709`, `d91844c`, `e53893c`, and `36d9ae6` record the verified checkpoints through M12, M18, M25, M30, and M36. M37–M41 build on M36 for the release candidate.
 
 ## Definition of done
 
@@ -14,9 +14,11 @@ The next playtest pass makes catchable fish more active and gives common, rare, 
 
 The next pass spreads trash stops through the equipped rod's casting range and gives fish more room offshore. First catches get a species discovery screen, fish show their individual size in the water, and the line and audio respond more naturally. The trader explains reach in meters and cleanup in pollution percentage points. An expensive final offshore net visibly intercepts trash, sells it automatically, and ends floating-trash pollution for the session.
 
+The release candidate has a refreshed playable character and a pause-menu compendium that fills in as fish and trash are caught. Players can save and resume across launches using three slots. Installing the final trash net and catching every species except the optional trophy unlocks a sunset ending the player can choose to watch. A Windows release folder includes the executable and the files needed to play without installing Godot.
+
 ## Current checkpoint
 
-M31–M35 are published on `roadmap-implementation`. M36 records the end-to-end route through discovery, offshore fishing, and net installation. Human timing, onboarding, listening, and second-device checks are listed under M36.
+Start with [Milestone 37](#milestone-37--playable-character-art) using the verified M36 build at `36d9ae6`. Follow the roadmap execution workflow in [AGENTS.md](../AGENTS.md). The human timing, onboarding, listening, and second-device checks recorded in [M36](#milestone-36--integrated-playtest-and-regression-checks) carry forward to M41.
 
 ## Completed baseline
 
@@ -834,6 +836,62 @@ After the purchase, the three intercepted pieces added exactly 9 gold. Earlier d
 - Listen to the loop seam and overlapping footstep, interface, and fishing cues.
 - Check graphics, frame pacing, UI legibility, and audio on a second device.
 
+## Milestone 37 — Playable character art
+
+**Next.** The player character has a more distinctive look that fits the existing illustrated coastline and remains readable during fishing.
+
+- Redesign the character's silhouette, clothing, and palette within the established coastal style. Take creative liberty with the design. Give idle, walking, and fishing poses enough detail and motion to feel like the same character across activities.
+- Integrate the art with the existing movement and rod states. Preserve walk speed, collision, aiming, footprints, and the grip, rod tip, and line alignment for each rod and add-on. Prepare a matching pose or sprite that can be reused in the sunset scene.
+- Share an early in-game preview of the character walking and holding a rod, before finalizing the sunset pose. Continue independent compendium and save work during review.
+
+**Verification**
+
+Review the silhouette and poses on land and against the shoreline at both test sizes. Walk, cast, wait, and retrieve with each rod tier and fitted add-ons. Check facing, grip and line alignment, collisions, and footprints against M36.
+
+## Milestone 38 — Pause-menu compendium
+
+**Planned.** The pause menu opens a collection of all catchable fish species and trash types. The artwork fills in as the player lands each type for the first time.
+
+- Add a **Compendium** button to pause. Show separate fish and trash entries using the existing artwork. Display caught entries in full color and uncaught entries as solid black silhouettes against a readable backdrop. Keep their names and details hidden until discovered.
+- Record successful manual landings by stable species or trash-type ID. Reuse the fish discovery state so the compendium and **New Fish!** reveal agree. Keep entries after items are sold. Failed catches and the net's automatic sales leave entries locked.
+- Add an ending hint that explains the two requirements: install the final offshore trash net and catch every regular fish species. Make it clear that the rarest trophy fish is optional. Show progress on both requirements and make room for the ending action from M40.
+
+**Verification**
+
+Open the compendium before and after catching and selling several fish and trash types. Confirm all uncaught entries have black silhouettes and repeats leave discoveries intact. Check that buying the net or intercepting trash never unlocks manual catch entries. Verify mouse, keyboard, and Esc navigation back to pause at both test sizes.
+
+## Milestone 39 — Three save slots and load UI
+
+**Planned.** Players can save from pause and load from the title screen or pause using up to three local slots.
+
+- Replace the inactive controls with a slot picker. Show empty and occupied slots and give occupied saves a timestamp and short progress summary. Confirm overwrites and loading over unsaved play. Keep New Game independent of saved slots. Disable loading from empty or unreadable slots and provide a clear error if any save operation fails.
+- Store a versioned snapshot in Godot's per-user data directory. Preserve wallet and Sack contents, fish details and sale quotes, gear tiers and per-rod add-ons, purchased cleanup projects, net ownership, fish and trash discoveries, and the player position and world state needed to resume coherently. Derive ending eligibility from the restored catch history and net ownership.
+- Define a safe save boundary for active casts, timing challenges, reveals, and incomplete transactions. If the player pauses mid-action, provide clear feedback about when saving is available. Restore settled progress and completed site visuals without replaying transactions or discovery screens. Validate snapshots before replacing a live session and write replacements safely so a failed save leaves the previous slot recoverable.
+
+**Verification**
+
+Save distinct progress in all three slots, fully exit, relaunch, and load each slot. Compare inventory, quotes, gold, equipment, discoveries, projects, net behavior, and pollution before and after loading. Check full slots, overwrite and load confirmation, a malformed or missing file, interrupted writes, active fishing, and New Game without affecting saved slots. Verify that loading a completed net preserves stable 0% and the next interception credits only once.
+
+## Milestone 40 — Optional sunset ending
+
+**Planned.** Once the final offshore trash net is purchased and all regular fish species have been landed, the compendium offers **View Ending**. The California sheephead is optional.
+
+- Use the existing catch history and net purchase state for the unlock. Count previous landings even after items are sold. Keep eligibility independent of trash completion, trophy ownership, and purchase order. Leave the player in control of when to watch.
+- Create a short animated scene of the redesigned player character looking out at the beach sunset, proud of the cleanup. Use the established coastline, water motion, and color palette as a base. Share an early still or short preview before the animation is polished.
+- Provide a clear return to play, and keep the ending available to replay. Suspend gameplay behind the scene so playback neither advances auto-sales nor consumes inputs in the live session.
+
+**Verification**
+
+Test a save with the net and one missing regular species, and a save with all regular fish and no net. Both stay locked. Unlock in either order once both requirements are met, with no sheephead catch. Open, return from, replay, and reload the ending, and confirm that play resumes with progression intact.
+
+## Milestone 41 — Release verification and shareable Windows build
+
+**Planned.** A recipient can unpack the release folder and launch EcoFishing Playas from its executable without an editor or source checkout.
+
+- Add a reproducible Windows desktop export preset using templates that match the project engine version. Package a release executable and any required game data together in one folder. Include a short launch and controls guide and the applicable asset credits and licenses. Keep generated builds and personal save data out of Git.
+- Verify the export from a clean folder outside the repository. Use a clean profile or a second machine when available. Check that the executable starts, all required art and audio load, actual saves go to per-user storage, and all three slots still load after closing and relaunching. Check the title, pause, trader, compendium, ending, and close flow.
+- Run the relevant Godot source checks and a release playthrough from New Game through the net and the optional ending without a trophy. Recheck the standalone water preview, existing visuals and audio, and small-window layout. Record the exact engine version, export target, release folder path, and any outstanding human or cross-device checks.
+
 ## Scope guardrails
 
-Keep one compact, dependency-free Godot 4 shoreline. Defer multiple levels, dialogue trees, quests, save files, and procedural worlds. Permanent purchases last for the playthrough. Preserve the existing water study, ambient fish, sand, footprints, and landing effects for the computer graphics class. This roadmap covers gameplay, its interface, and the visual changes listed above. Further graphics work will be scoped separately.
+Keep one compact, dependency-free Godot 4 shoreline. Defer multiple levels, dialogue trees, quests, cloud saves, and procedural worlds. Permanent purchases and discoveries belong to an individual playthrough and can be restored from its local save. Preserve the existing water study, ambient fish, sand, footprints, and landing effects for the computer graphics class. Further graphics work will be scoped separately.
