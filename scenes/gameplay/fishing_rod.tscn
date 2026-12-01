@@ -1,8 +1,12 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/fishing_rod.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/gameplay/fishing_hook.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/gameplay/fishing_line.tscn" id="3"]
+[ext_resource type="Texture2D" path="res://assets/rods/starter.svg" id="4_starter"]
+[ext_resource type="Theme" path="res://ui/themes/coastal_field_guide.tres" id="5_theme"]
+[ext_resource type="Texture2D" path="res://assets/rods/slip_guard.svg" id="6_guard"]
+[ext_resource type="Texture2D" path="res://assets/rods/quick_spool.svg" id="7_spool"]
 
 [node name="FishingRod" type="Node2D"]
 z_index = 5
@@ -10,10 +14,22 @@ script = ExtResource("1")
 
 [node name="Pivot" type="Node2D" parent="."]
 
-[node name="Rod" type="Line2D" parent="Pivot"]
-points = PackedVector2Array(0, 0, 48, 0)
-width = 4.0
-default_color = Color(0.32, 0.18, 0.08, 1)
+[node name="Rod" type="Sprite2D" parent="Pivot"]
+position = Vector2(-4, -12)
+texture = ExtResource("4_starter")
+centered = false
+
+[node name="SlipGuard" type="Sprite2D" parent="Pivot"]
+visible = false
+position = Vector2(34, -5)
+scale = Vector2(0.36, 0.36)
+texture = ExtResource("6_guard")
+
+[node name="QuickSpool" type="Sprite2D" parent="Pivot"]
+visible = false
+position = Vector2(20, 8)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("7_spool")
 
 [node name="Tip" type="Marker2D" parent="Pivot"]
 position = Vector2(48, 0)
@@ -23,9 +39,12 @@ position = Vector2(48, 0)
 [node name="FishingHook" parent="." instance=ExtResource("2")]
 
 [node name="Status" type="Label" parent="."]
+visible = false
 offset_left = -100.0
 offset_top = -76.0
 mouse_filter = 2
+theme = ExtResource("5_theme")
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1

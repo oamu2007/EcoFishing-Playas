@@ -1,12 +1,24 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=8 format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/levels/playas_vertical_slice.tscn" id="1_level"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="2_hud"]
-[ext_resource type="Script" path="res://scripts/gameplay/main.gd" id="3_main"]
+[ext_resource type="Script" path="res://scripts/gameplay/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/ui/session_menu.tscn" id="2_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="3_pause"]
+[ext_resource type="PackedScene" path="res://scenes/components/game_audio.tscn" id="4_audio"]
+[ext_resource type="PackedScene" path="res://scenes/ui/compendium.tscn" id="5_compendium"]
+[ext_resource type="PackedScene" path="res://scenes/ui/save_slot_picker.tscn" id="6_slots"]
+[ext_resource type="PackedScene" path="res://scenes/ui/sunset_ending.tscn" id="7_ending"]
 
 [node name="Main" type="Node"]
-script = ExtResource("3_main")
+script = ExtResource("1_main")
 
-[node name="World" parent="." instance=ExtResource("1_level")]
+[node name="GameAudio" parent="." instance=ExtResource("4_audio")]
 
-[node name="HUD" parent="." instance=ExtResource("2_hud")]
+[node name="SessionMenu" parent="." instance=ExtResource("2_menu")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("3_pause")]
+
+[node name="Compendium" parent="." instance=ExtResource("5_compendium")]
+
+[node name="SaveSlotPicker" parent="." instance=ExtResource("6_slots")]
+
+[node name="SunsetEnding" parent="." instance=ExtResource("7_ending")]

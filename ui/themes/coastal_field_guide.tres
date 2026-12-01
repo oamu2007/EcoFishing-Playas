@@ -1,0 +1,228 @@
+[gd_resource type="Theme" load_steps=18 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/atkinson_hyperlegible_next.ttf" id="1_text"]
+[ext_resource type="FontFile" path="res://assets/fonts/bricolage_grotesque.ttf" id="2_display"]
+
+[sub_resource type="FontVariation" id="HeadingFont"]
+base_font = ExtResource("2_display")
+variation_opentype = {"wght": 650}
+
+[sub_resource type="FontVariation" id="HeroFont"]
+base_font = ExtResource("2_display")
+variation_opentype = {"opsz": 72, "wght": 820}
+
+[sub_resource type="FontVariation" id="ReadoutFont"]
+base_font = ExtResource("1_text")
+variation_opentype = {"wght": 700}
+
+[sub_resource type="StyleBoxFlat" id="Paper"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.968, 0.926, 0.834, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.695, 0.580, 0.429, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+shadow_color = Color(0.076, 0.062, 0.050, 0.26)
+shadow_size = 5
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="Note"]
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.968, 0.926, 0.834, 0.96)
+border_width_left = 3
+border_color = Color(0.613, 0.411, 0.261, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="Button"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.914, 0.853, 0.723, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.666, 0.530, 0.367, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="WarmButton"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.850, 0.755, 0.602, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.52, 0.40, 0.28, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="QuietButton"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.921, 0.873, 0.777, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.762, 0.495, 0.249, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="TealButton"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.118, 0.329, 0.304, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="TealHover"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.167, 0.413, 0.376, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="TitleButton"]
+content_margin_left = 17.0
+content_margin_top = 9.0
+content_margin_right = 17.0
+content_margin_bottom = 9.0
+bg_color = Color(0.99, 0.80, 0.51, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[sub_resource type="StyleBoxFlat" id="TitleButtonHover"]
+content_margin_left = 17.0
+content_margin_top = 9.0
+content_margin_right = 17.0
+content_margin_bottom = 9.0
+bg_color = Color(1, 0.88, 0.66, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[sub_resource type="StyleBoxFlat" id="TitleQuiet"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.052, 0.15, 0.165, 0.83)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.75, 0.71, 0.54)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+
+[sub_resource type="StyleBoxFlat" id="TitleFocus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.95, 0.82, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+expand_margin_left = 4.0
+expand_margin_top = 4.0
+expand_margin_right = 4.0
+expand_margin_bottom = 4.0
+
+[resource]
+default_font = ExtResource("1_text")
+default_font_size = 16
+PanelContainer/styles/panel = SubResource("Paper")
+Label/colors/font_color = Color(0.157, 0.208, 0.202, 1)
+FieldTitle/base_type = &"Label"
+FieldTitle/colors/font_color = Color(0.163, 0.224, 0.218, 1)
+FieldTitle/font_sizes/font_size = 42
+FieldTitle/fonts/font = SubResource("HeadingFont")
+FieldHero/base_type = &"Label"
+FieldHero/colors/font_color = Color(1, 0.955, 0.837, 1)
+FieldHero/constants/line_spacing = -8
+FieldHero/font_sizes/font_size = 88
+FieldHero/fonts/font = SubResource("HeroFont")
+FieldReadout/base_type = &"Label"
+FieldReadout/fonts/font = SubResource("ReadoutFont")
+FieldSection/base_type = &"Label"
+FieldSection/colors/font_color = Color(0.387, 0.268, 0.183, 1)
+FieldSection/font_sizes/font_size = 22
+FieldSection/fonts/font = SubResource("HeadingFont")
+FieldNote/base_type = &"Label"
+FieldNote/styles/normal = SubResource("Note")
+Button/colors/font_color = Color(0.223, 0.165, 0.131, 1)
+Button/colors/font_focus_color = Color(0.223, 0.165, 0.131, 1)
+Button/colors/font_hover_color = Color(0.223, 0.165, 0.131, 1)
+Button/colors/font_pressed_color = Color(0.223, 0.165, 0.131, 1)
+Button/colors/font_disabled_color = Color(0.403, 0.340, 0.285, 1)
+Button/styles/normal = SubResource("Button")
+Button/styles/hover = SubResource("WarmButton")
+Button/styles/pressed = SubResource("WarmButton")
+Button/styles/disabled = SubResource("QuietButton")
+Button/styles/focus = SubResource("Focus")
+FieldPrimary/base_type = &"Button"
+FieldPrimary/colors/font_color = Color(0.998, 0.961, 0.874, 1)
+FieldPrimary/colors/font_focus_color = Color(0.998, 0.961, 0.874, 1)
+FieldPrimary/colors/font_hover_color = Color(0.998, 0.961, 0.874, 1)
+FieldPrimary/colors/font_pressed_color = Color(0.998, 0.961, 0.874, 1)
+FieldPrimary/styles/normal = SubResource("TealButton")
+FieldPrimary/styles/hover = SubResource("TealHover")
+FieldPrimary/styles/pressed = SubResource("TealButton")
+TitlePrimary/base_type = &"Button"
+TitlePrimary/fonts/font = SubResource("ReadoutFont")
+TitlePrimary/font_sizes/font_size = 21
+TitlePrimary/styles/normal = SubResource("TitleButton")
+TitlePrimary/styles/hover = SubResource("TitleButtonHover")
+TitlePrimary/styles/pressed = SubResource("TitleButton")
+TitlePrimary/styles/focus = SubResource("TitleFocus")
+TitleQuiet/base_type = &"Button"
+TitleQuiet/colors/font_disabled_color = Color(0.82, 0.88, 0.83, 1)
+TitleQuiet/styles/disabled = SubResource("TitleQuiet")
