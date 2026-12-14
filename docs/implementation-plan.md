@@ -960,7 +960,7 @@ Capture the finished ending at both test sizes and check its composition and mot
 
 ## Milestone 44 — Angler aim and pose continuity
 
-**Next.** The rod stays visible and in the same hand as the angler aims around the water. Accessories, clothing, facial features, and planted feet stay visually consistent.
+**Verified December 13, 2026.** The rod stays visible and in the same hand as the angler aims around the water. Accessories, clothing, facial features, and planted feet stay visually consistent.
 
 - Reproduce the disappearing rod when aiming straight up and around the upward diagonal transitions. Fix the draw order and grip placement so the full rod reads against the angler in every direction. Keep the same anatomical hand on the grip across facing changes, with the other hand free to brace it. Check the rod tip, line, and fitted add-ons through casting and retrieval.
 - Fix the visible shirt change and sudden switches of the cap glint and mouth when aiming downward. Keep these details anchored to the appropriate part of the character, with coherent front, side, and rear poses.
@@ -969,6 +969,12 @@ Capture the finished ending at both test sizes and check its composition and mot
 **Verification**
 
 In the live level, sweep aim through a full circle while standing still on a test setup that permits every direction. Repeat valid shoreline casts and returns with all rod tiers and representative fittings. Inspect frames just before, at, and after straight up and straight down, including the hands, shirt, mouth, cap, feet, rod tip, and line. Compare at 1280 × 720 and 800 × 450. Recheck walking, collisions, and the fishing cycle.
+
+**Results**
+
+- Reproduced the invisible upper shaft and mirrored shirt in the running level at c259fee. The whole pivot had dropped behind the beach. Kept it above the player, projected the right shoulder and wrist around the body, and let the left hand brace during casts. Fixed jacket and cap lighting in screen space, moved the mouth with the face and based planted boots on travel.
+- Swept 360° in 5° steps at 1280 × 720 and 800 × 450. Compared both verticals, ±5° and adjacent diagonals. Reviewed shoreline cast, wait and return with both fittings on each tier. Local frames are in build/review. The first regression run caught a mismatch between the returned hook and shifted tip. The visual now follows the hand offset at launch and return while the collision sweep retains its original endpoints.
+- Godot 4.7.2 startup, fishing (three tiers × four fitting combinations), offshore reach, refinement (movement and boot contacts) and catchable fish passed. Next, compare timing encounters in M45.
 
 ## Milestone 45 — Fish timing presentation
 

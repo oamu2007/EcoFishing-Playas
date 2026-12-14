@@ -88,7 +88,7 @@ func look_out_to_sea(elapsed: float) -> void:
 
 
 func _draw() -> void:
-	var side: float = -1.0 if _facing.x < -0.2 else 1.0
+	var side: float = -1.0 if _facing.x < 0.0 else 1.0
 	var back: bool = _facing.y < -0.62
 	var phase: float = PI * _distance / STEP
 	var bob: float = -absf(sin(phase)) * _stride_amount * 2.1 + sin(_motion_time * 2.4) * 0.45
@@ -106,16 +106,18 @@ func _draw() -> void:
 	_draw_boot(chest, left if left_far else right, left_far, true)
 	_draw_boot(chest, right if left_far else left, not left_far, false)
 
-	var arm_side: float = -1.0 if _grip.x < 0.0 else 1.0
+	# The right shoulder turns with the chest, independently of the wrist.
+	var arm_side: float = -_facing.y
+	var across: Vector2 = Vector2(arm_side * 9.0, _facing.x * 2.0)
 	var swing: float = sin(phase + 0.6) * _stride_amount
-	var shoulder: Vector2 = chest + Vector2(-arm_side * 8.0, -10.0)
-	var hand: Vector2 = chest + Vector2(-arm_side * 13.0 + swing * 4.0, 1.5 - absf(swing))
+	var shoulder: Vector2 = chest + Vector2(0, -10) - across
+	var hand: Vector2 = chest + Vector2(-arm_side * 13.0 - _facing.x * 9.0 + swing * 4.0, 1.5 - absf(swing))
 	hand = hand.lerp(_grip - _aim * 7.0, _brace)
 	var elbow: Vector2 = shoulder.lerp(hand, 0.55) + Vector2(-arm_side * 2.5, 4.0 * _brace)
 	if back or _brace < 0.01:
 		_draw_sleeve(shoulder, elbow, hand, JACKET_SHADE)
 
-	draw_set_transform(chest, 0.0, Vector2(side, 1.0))
+	draw_set_transform(chest)
 	_outline([Vector2(-11, -11), Vector2(-6, -16), Vector2(5, -16), Vector2(11, -11), Vector2(10, 4), Vector2(6, 7), Vector2(-8, 6), Vector2(-11, 2)], JACKET)
 	draw_colored_polygon([Vector2(-10, -10), Vector2(-5, -13), Vector2(-4, 5), Vector2(-8, 4)], JACKET_SHADE)
 	draw_line(Vector2(-7, 3), Vector2(8, 3), JACKET_LIGHT, 1.3, true)
@@ -124,7 +126,7 @@ func _draw() -> void:
 		draw_line(Vector2(-5, -6), Vector2(5, -6), DENIM_LIGHT, 2.0, true)
 		draw_circle(Vector2(0, -5), 1.2, SCARF, true, -1.0, true)
 	else:
-		draw_line(Vector2(2, -12), Vector2(1, 3), JACKET_SHADE, 1.4, true)
+		draw_line(Vector2(_facing.x * 5, -12), Vector2(_facing.x * 5, 3), JACKET_SHADE, 1.4, true)
 		draw_line(Vector2(-7, -3), Vector2(-3, -3), JACKET_LIGHT, 2.0, true)
 	draw_line(Vector2(-6, -14), Vector2(5, -13), SCARF, 3.6, true)
 	var flutter: float = sin(_motion_time * 3.0) * 1.25
@@ -133,14 +135,16 @@ func _draw() -> void:
 		draw_colored_polygon([Vector2(-6, -14), Vector2(-12, -13), Vector2(-21,-15 + flutter),
 			Vector2(-18,-12 + flutter), Vector2(-20,-10 + flutter), Vector2(-11, -10), Vector2(-6, -12)], SCARF)
 		draw_set_transform(chest + Vector2(1.7 * smoothstep(1.0, 4.0, _motion_time), 0), 0.045)
+	elif absf(_facing.y) <= 0.62:
+		draw_set_transform(chest, 0.0, Vector2(side, 1.0))
 	_draw_head(back)
 	draw_set_transform(Vector2.ZERO)
 
 	if not back and _brace >= 0.01:
 		_draw_sleeve(shoulder, elbow, hand, JACKET)
-	shoulder = chest + Vector2(arm_side * (8.0 - 4.0 * _brace), -10.0)
+	shoulder = chest + Vector2(0, -10) + across
 	hand = chest + Vector2(13, 1.5) if _looking_away else _grip
-	elbow = shoulder.lerp(hand, 0.52) + Vector2(arm_side * 1.8, 6.7 - _brace)
+	elbow = shoulder.lerp(hand, 0.52) + Vector2(arm_side * 2.8 - _facing.x * 2.0, 6.7 - _brace)
 	if _looking_away:
 		shoulder = chest + Vector2(10, -10)
 		elbow = chest + Vector2(13.5, -5)
@@ -174,7 +178,8 @@ func _foot(left: bool) -> Vector2:
 func _draw_boot(chest: Vector2, ankle: Vector2, left: bool, far: bool) -> void:
 	var side: float = -1.0 if left else 1.0
 	var hip: Vector2 = chest + Vector2(lerpf(side * (-5.0 if _travel.y > 0.5 else 5.0), _stance(left).x, _stride_amount), 3)
-	var facing: Vector2 = _facing.lerp(_travel, _stride_amount)
+	var planted: Vector2 = Vector2(_travel.x * 0.55 + signf(ankle.x) * 0.24, _travel.y * 0.85 + 0.12)
+	var facing: Vector2 = planted.lerp(_travel, _stride_amount)
 	var knee: Vector2 = hip.lerp(ankle, 0.5) + Vector2(facing.x * 2.8, facing.y * 1.3)
 	var cloth: Color = DENIM.darkened(0.22) if far else DENIM_LIGHT
 	_joint(hip, knee, ankle, cloth, 3.8)
@@ -231,7 +236,7 @@ func _draw_head(back: bool) -> void:
 		draw_line(Vector2(2, -16), Vector2(5, -17), SKIN_LIGHT, 1.5, true)
 		draw_circle(Vector2(5, -21), 1.0, INK, true, -1.0, true)
 	_outline([Vector2(-11, -25), Vector2(-9, -31), Vector2(-4, -34), Vector2(3, -34), Vector2(8, -30), Vector2(9, -26), Vector2(14, -25), Vector2(12, -23), Vector2(5, -23), Vector2(-6, -25)], CAP)
-	draw_line(Vector2(-7, -29), Vector2(-3, -32), CAP_LIGHT, 1.9, true)
+	draw_line(Vector2(7 * signf(_facing.x), -29), Vector2(3 * signf(_facing.x), -32), CAP_LIGHT, 1.9, true)
 	draw_line(Vector2(-9, -26), Vector2(8, -26), DENIM, 2.0, true)
 	draw_line(Vector2(8, -24.5), Vector2(12, -24.5), CAP_LIGHT, 1.15, true)
 
@@ -251,7 +256,8 @@ func _draw_centered_head(back: bool) -> void:
 		draw_circle(Vector2(0, -20), 7.0, SKIN, true, -1.0, true)
 		for x: int in [-3, 3]:
 			draw_circle(Vector2(x, -19), 1.1, INK, true, -1.0, true)
-		draw_line(Vector2(-1, -16), Vector2(2, -16), SKIN_LIGHT, 1.1, true)
+		var mouth: Vector2 = Vector2(_facing.x * 4.0, -16)
+		draw_line(mouth - Vector2(1.5, 0), mouth + Vector2(1.5, -0.5), SKIN_LIGHT, 1.3, true)
 	_outline([Vector2(-10, -24), Vector2(-9, -30), Vector2(-4, -34), Vector2(4, -34),
 		Vector2(9, -30), Vector2(10, -24), Vector2(0, -23)], CAP)
 	draw_line(Vector2(4, -33), Vector2(8, -29), CAP_LIGHT, 1.7, true)

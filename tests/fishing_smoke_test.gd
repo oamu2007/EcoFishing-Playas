@@ -82,7 +82,7 @@ func _run() -> void:
 	rod._process(rod.retrieval_duration * 0.5)
 	_check(rod.state == FishingRod.State.IDLE and not rod.is_active(), "Retrieval did not unlock player")
 	_check(not hook.visible and not line.visible, "Idle tackle remained visible")
-	_check(hook.global_position.is_equal_approx(tip.global_position), "Hook did not return to tip")
+	_check(hook.get_line_endpoint().is_equal_approx(tip.global_position), "Hook did not return to tip")
 	_check_tackle(world, rod, hook, line, tip)
 	var fish: CatchableFish = world.catchable_fish._add_fish(target, world.catchable_fish.species_catalog[0], 22)
 	rod._start_cast(target)
@@ -112,7 +112,9 @@ func _check_tackle(world: LevelScript, rod: FishingRod, hook: FishingHook, line:
 			rod.configure_add_ons(fittings & 1, 0.1 if fittings & 2 else 0.0)
 			var target: Vector2 = rod.global_position + Vector2(175, -68)
 			rod._start_cast(target)
-			var launch: Vector2 = tip.global_position
+			var launch: Vector2 = rod.global_position + rod.global_position.direction_to(target) * tip.position.x
+			_check(hook.get_line_endpoint().is_equal_approx(tip.global_position), "Hook did not launch from tip")
+			_check_endpoints(line, tip, hook)
 			for returning: bool in [false, true]:
 				if returning:
 					rod._unhandled_input(_click())
