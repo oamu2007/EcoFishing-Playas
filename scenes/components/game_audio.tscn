@@ -14,6 +14,11 @@ tracks = Array[AudioStreamMP3]([ExtResource("2_music")])
 volume_db = -11.0
 bus = &"Music"
 
+[node name="Rewards" type="AudioStreamPlayer" parent="."]
+stream = SubResource("EffectVoices")
+volume_db = -8.0
+bus = &"Effects"
+
 [node name="Effects" type="AudioStreamPlayer" parent="."]
 stream = SubResource("EffectVoices")
 volume_db = -8.0

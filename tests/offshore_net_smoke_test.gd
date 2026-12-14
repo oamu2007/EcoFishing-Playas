@@ -1,6 +1,7 @@
 extends SceneTree
 
 const MAIN: PackedScene = preload("res://scenes/gameplay/main.tscn")
+const AudioScript = preload("res://scripts/gameplay/game_audio.gd")
 const LevelScript = preload("res://scripts/gameplay/playas_vertical_slice.gd")
 
 var _failures: int = 0
@@ -13,6 +14,7 @@ var _shop: ShackShop
 var _net: Node2D
 var _meter: ProgressBar
 var _interceptions: Dictionary[int, int] = {}
+var _sounds: int = 0
 var _credits: int = 0
 var _capture: bool = false
 
@@ -33,6 +35,12 @@ func _run() -> void:
 		await process_frame
 		_bind_session()
 		_interceptions.clear()
+		_sounds = 0
+		var audio: AudioScript = _main.get_node("GameAudio")
+		audio.cue_started.connect(func(cue: AudioScript.Cue) -> void:
+			if cue == AudioScript.Cue.NET_CREDIT:
+				_sounds += 1
+		)
 		_credits = 0
 		_shop.net_credited.connect(func() -> void: _credits += 1)
 		_manager.trash_intercepted.connect(_record_interception)
@@ -42,7 +50,7 @@ func _run() -> void:
 			await _verify_purchase()
 			if _shop.offshore_net_installed:
 				await _verify_interceptions(older, inbound)
-				_check(_credits == _interceptions.size(), "Net cue count differs from interceptions")
+				_check(_sounds == _credits and _credits == _interceptions.size(), "Net cue count differs from interceptions")
 				await _verify_reset()
 		await _main.get_node("GameAudio").prepare_shutdown()
 		_main.free()

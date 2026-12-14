@@ -243,6 +243,31 @@ func _play_session(window: String) -> void:
 		print("Ingress %.1f px/s, cadence %.1fs. Starter arrivals %.1fs apart on average, longest %.1fs (%d observed)." % [_world.trash_manager.arrival_speed, _world.trash_manager.arrival_interval, mean_gap, longest_gap, _new_starter_times.size()])
 	if OS.get_cmdline_user_args().has("--ending"):
 		await _complete_ending()
+		await _stock_and_throw()
+
+
+func _stock_and_throw() -> void:
+	while _shop.coins < _shop.bait_cost:
+		if not await _catch_fish() or not await _sell():
+			return
+	if not await _open_shop():
+		return
+	_click_button(_panel.get_node("%Buy"))
+	await process_frame
+	var offer: Control = _panel.get_node("%BaitOffer")
+	var button: Button = offer.find_children("*", "Button", true, false)[0]
+	var scroll: ScrollContainer = _panel.get_node("%BuyScroll")
+	scroll.ensure_control_visible(button)
+	await process_frame
+	var before: int = _shop.coins
+	_click_button(button)
+	_check(_shop.bait_stock == 1 and _shop.coins == before - _shop.bait_cost, "Bait purchase failed")
+	_click_button(_panel.get_node("%Close"))
+	await _walk_to_shore()
+	var point: Vector2 = _rod.global_position + Vector2(160, 0)
+	_mouse_click(_rod.get_canvas_transform() * point, MOUSE_BUTTON_RIGHT)
+	_check(_shop.bait_stock == 0 and _world.bait.visible and _world.bait.global_position.distance_to(point) < 1.0, "Right-click did not deploy one dose")
+	print("Bait thrown at %.1fs with %d gold left" % [_seconds_since(_start_ticks), _shop.coins])
 
 
 func _complete_ending() -> void:
@@ -651,7 +676,7 @@ func _click_button(button: Button) -> void:
 	_mouse_click(button.get_global_rect().get_center())
 
 
-func _mouse_click(point: Vector2) -> void:
+func _mouse_click(point: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
 	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
 	motion.position = point
 	motion.global_position = point
@@ -660,7 +685,7 @@ func _mouse_click(point: Vector2) -> void:
 		var click: InputEventMouseButton = InputEventMouseButton.new()
 		click.position = point
 		click.global_position = point
-		click.button_index = MOUSE_BUTTON_LEFT
+		click.button_index = button
 		click.pressed = is_pressed
 		root.push_input(click, true)
 

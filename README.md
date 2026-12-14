@@ -38,13 +38,15 @@ With the rod idle, press **E** near the fishing shack. On the Sell screen, choos
 
 New catchable fish visit at 50% pollution or below. Aim at their moving white rings. Shore and Offshore rods open progressively farther routes. When a fish latches, click or press **Space** as the marker crosses the green arc. The arc changes position between checks and the dial counts your progress. Common fish need one check, surfperch and kelp bass need two shorter checks, and the California sheephead trophy needs three. After the dial confirms the catch, click to reel it in. Slip guard retries one missed input per hooked fish, and Quick spool shortens casts and reels. Larger and rarer fish sell for more gold. The first landed fish of each species opens **New Fish!** with its size, rarity, and sale value. Choose **Continue** or press **Enter** or **Esc** to return to fishing.
 
-After funding all eleven cleanup projects, clearing the floating trash can bring the water to 0% between arrivals. Spend 72 gold on the **Offshore trash net** to keep it at 0% for the rest of the session. The net intercepts incoming trash offshore and credits its sale value directly to your wallet, even with a full Sack. Older debris remains available to catch. **Start fresh** resets discoveries, purchases, and pollution.
+After funding all eleven cleanup projects, clearing the floating trash can bring the water to 0% between arrivals. While total pollution is **below 10%**, spend **144 gold** on the **Offshore trash net** to keep it at 0%. The trader checks again at purchase. If another arrival puts you at 10% or higher, clear more trash. The net intercepts incoming trash offshore and credits its sale value directly to your wallet, even with a full Sack. Older debris remains available to catch. **Start fresh** resets discoveries, purchases, and pollution.
+
+Once the net is installed, buy **barnacle bait** for 48 gold a dose. You can stock several. With the rod idle, **right-click** water within casting range to throw one. For 45 seconds, each new visitor has a 20% chance of being a California sheephead, up from about 0.25%. Existing visitors stay in place. Watch the gold ring and the stock countdown. Throws while active or outside range cost nothing. Pause freezes the timer, and saves preserve it along with unused doses.
 
 To practice with stock gear, open [`tests/fish_timing_review.tscn`](tests/fish_timing_review.tscn) in Godot and press **F6**. Press **1** for a common fish, **2** for a rare fish, or **3** for a trophy. Each key starts a cast into a live swim route.
 
 Press **H** or click **Help** to reveal controls and contextual text. Open **Menu** or press **Esc** from play to pause. Use **Resume** or **Esc** to continue. Save to one of three local slots after fishing has settled, and load from pause or the title. **Start fresh** and **Quit to title** ask before discarding the current playthrough. The background track continues across screens and sessions at a lower volume during pause. [Asset credits](docs/asset-credits.md)
 
-The pause **Compendium** keeps fish and trash discoveries after sales and saves. Once you install the offshore net and land all four regular fish, choose **View Ending** in the compendium. The California sheephead is optional. The sunset is replayable, and **Return to play** or **Esc** resumes your session.
+The pause **Compendium** keeps fish and trash discoveries after sales and saves. Once you install the offshore net and land all four regular fish, choose **View Ending** in the compendium. Bait and the California sheephead are optional. The sunset is replayable, and **Return to play** or **Esc** resumes your session.
 
 The level's `TrashManager` exposes the starting band, arrival speed and cadence, stopping inset, population cap, seed, spacing, and catch radius in the Inspector. The HUD updates immediately while water clarity and ambient fish visibility ease toward the new state over 1.6 seconds. The `AmbientFish` node exposes reveal thresholds, fade width, tint, and nearshore route width. [Architecture notes](docs/architecture.md) describe the bindings and tuning.
 
@@ -61,6 +63,7 @@ godot --path .
 ```sh
 godot --headless --path . --editor --import --quit
 godot --headless --path . --script res://tests/fishing_smoke_test.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/barnacle_bait_smoke_test.gd
 godot --headless --path . --script res://tests/cleanup_smoke_test.gd
 godot --headless --path . --script res://tests/refinement_smoke_test.gd
 godot --headless --path . --script res://tests/water_smoke_test.gd
@@ -81,7 +84,7 @@ godot --headless --path . --fixed-fps 60 --script res://tests/playthrough_smoke_
 godot --headless --path . --max-fps 60 --script res://tests/startup_check.gd
 ```
 
-The playthrough test drives seeded sessions at 1280 × 720 and 800 × 450 through discovery, offshore fishing, pollution rebound, and the net purchase. Add `-- --ending` to finish the regular fish collection and play the sunset. Omit `--headless` for OpenGL rendering or the system audio driver. Run `godot --path . --script res://tests/water_render_check.gd` to compile the water shader and capture comparison images under the ignored `.godot/water_captures/` directory. [Implementation plan](docs/implementation-plan.md)
+The playthrough test drives seeded sessions at 1280 × 720 and 800 × 450 through discovery, offshore fishing, pollution rebound, and the net purchase. Add `-- --ending` to finish the regular fish collection, play the sunset, then buy and throw bait. Omit `--headless` for OpenGL rendering or the system audio driver. Run `godot --path . --script res://tests/water_render_check.gd` to compile the water shader and capture comparison images under the ignored `.godot/water_captures/` directory. [Implementation plan](docs/implementation-plan.md)
 
 ## Windows release
 

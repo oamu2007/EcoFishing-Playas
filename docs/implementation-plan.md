@@ -18,7 +18,7 @@ The release candidate has a refreshed playable character and a pause-menu compen
 
 ## Current checkpoint
 
-[Milestone 41](#milestone-41--release-verification-and-shareable-windows-build) records the submitted Windows build at `c9fbbe5`. Milestones 42–46 are complete on `visual-polish` at `c8be74d`. Start the next pass with [Milestone 47](#milestone-47--crisp-angler-art) and use that checkpoint for the visual and economy comparisons.
+[Milestone 41](#milestone-41--release-verification-and-shareable-windows-build) records the submitted Windows build at `c9fbbe5`. Milestones 42–51 are complete on `visual-polish`. [Milestone 51](#milestone-51--integrated-polish-and-progression-check) compares the current shoreline with the verified M46 checkpoint at `c8be74d`. The submitted Windows package is unchanged.
 
 ## Completed baseline
 
@@ -1073,16 +1073,22 @@ Confirm the shop unlock follows net installation. Buy multiple doses and check e
 
 **Results**
 
-- Each 48-gold dose costs 16 ordinary trash sales by item. After installation, stock multiple doses and right-click water in range with the rod idle. A shell cluster, shrinking ring, stock badge, countdown and expiry message mark the 45-second window. The throw is immediate. Invalid clicks and further throws during a boost spend nothing.
+- Each 48-gold dose costs the proceeds from 16 pieces of ordinary trash. After installation, stock multiple doses and right-click water in range with the rod idle. A shell cluster, shrinking ring, stock badge, countdown and expiry message mark the 45-second window. The throw is immediate. Invalid clicks and further throws during a boost spend nothing.
 - Sheephead weight rises from 0.25 to 25 against 100 regular weight, about 0.25% to 20% per new visitor. The window exceeds the 26-second visitor lifetime so a full beach can turn over. Seed 83021 produced 28 vs 1,959 sheephead in 10,000 rolls each and returned to 28 after expiry.
 - Verified two exact purchases, invalid and overlapping throws, pause, expiry, empty stock, reset, malformed data, saved position and remaining time across relaunch, and M46 slots. Reviewed shop, deployment and expiry at both sizes. Trader, net, fish and regular sunset passed. Next is the integrated input route.
 
 ## Milestone 51 — Integrated polish and progression check
 
-**Planned.** Verify the revised character, feedback, and late-game economy in the same playable build.
+**Complete.** Verify the revised character, feedback, and late-game economy in the same playable build.
 
 - Run a regular progression route through cleanup, the drop below 10% pollution, net purchase, a credited automatic sale, and bait purchase and use. Record time and gold through the net purchase and compare it with M46. Use ordinary fish and trash income to establish affordability and test the bait effect in a controlled comparison.
 - Run Godot import, main startup, and the relevant fishing, audio, trader, net, save, and ending checks. Review the angler and wake in motion and listen to the coin feedback at gameplay volume. Record results and any remaining manual checks in the roadmap, and update player-facing controls and progression notes where they changed.
+
+**Results**
+
+- Both 1280 × 720 and 800 × 450 input routes passed on Godot 4.7.2 at fixed 60 fps. Ordinary fishing and trash sales earned 367 gold by 802.4 game seconds, up 75 gold and 194.1 s from c8be74d. The 144-gold purchase left 13 gold at 0%. Three automatic credits added 9 gold while pollution stayed at zero. After all four regular fish, sunset played at 1090.3 s without bait or a trophy. Back in play, the first dose was purchased and thrown at 1091.0 s with 119 gold left.
+- Accelerated discovery and net checks exposed exhausted effect voices during bursts of purchases. A separate polyphonic player now reserves capacity for wallet and discovery sounds. Repeated both checks successfully, counted sounds against actual interceptions and listened to the WASAPI mix. Verified the wake direction, placement, wait and fade in the fishing check.
+- Editor import passed with the existing nested m41-stage project skipped. The main scene opened and closed normally after 120 frames. Fishing, cleanup, projects, fish, timing, discovery, offshore reach, refinement, water, shop, trader, net, bait, audio, save relaunch, original M46 saves, session flow and sunset checks passed. Reviewed walking, casting, reeling, the sunset and bait feedback at both sizes. The local review page is `build/review/shoreline-review.html`. Player instructions are in README and the Windows controls guide. No pending M47–51 checks.
 
 ## Scope guardrails
 

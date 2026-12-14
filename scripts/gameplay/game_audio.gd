@@ -50,6 +50,7 @@ const SHUTDOWN_GRACE_MS: int = 150
 @export_range(0.05, 1.0, 0.01) var pause_fade_seconds: float = 0.24
 
 var _last_cues: Dictionary[Cue, int] = {}
+var _reward_voices: AudioStreamPlaybackPolyphonic
 var _voices: AudioStreamPlaybackPolyphonic
 var _music_gain_db: float
 var _music_ducked: bool = false
@@ -57,6 +58,7 @@ var _music_fade: Tween
 var _catch_frame: int = -1
 
 @onready var _music: AudioStreamPlayer = $Music
+@onready var _rewards: AudioStreamPlayer = $Rewards
 @onready var _effects: AudioStreamPlayer = $Effects
 
 
@@ -68,6 +70,8 @@ func _ready() -> void:
 		track.loop_offset = clampf(loop_start_seconds, 0.0, maxf(0.0, track.get_length() - 0.1))
 		_music.stream = track
 		_music.play()
+	_rewards.play()
+	_reward_voices = _rewards.get_stream_playback()
 	_effects.play()
 	_voices = _effects.get_stream_playback()
 	get_viewport().gui_focus_changed.connect(_on_focus_changed)
@@ -89,6 +93,8 @@ func _stop_all() -> void:
 	if _music_fade != null:
 		_music_fade.kill()
 	_music.stop()
+	_rewards.stop()
+	_reward_voices = null
 	_effects.stop()
 	_voices = null
 
@@ -110,7 +116,10 @@ func play_cue(cue: Cue, pitch: float = 1.0) -> void:
 	var now: int = Time.get_ticks_msec()
 	if _last_cues.has(cue) and now - _last_cues[cue] < MINIMUM_GAP_MS.get(cue, 0):
 		return
-	var voice: int = _voices.play_stream(EFFECTS[cue], 0.0, CUE_GAIN.get(cue, 0.0), pitch)
+	# Rapid purchases and navigation can fill the general effects player.
+	var reward: bool = cue in [Cue.SALE, Cue.NET_CREDIT, Cue.FISH_DISCOVERY, Cue.TROPHY_DISCOVERY]
+	var player: AudioStreamPlaybackPolyphonic = _reward_voices if reward else _voices
+	var voice: int = player.play_stream(EFFECTS[cue], 0.0, CUE_GAIN.get(cue, 0.0), pitch)
 	if voice != AudioStreamPlaybackPolyphonic.INVALID_ID:
 		_last_cues[cue] = now
 		cue_started.emit(cue)
