@@ -165,7 +165,7 @@ func _on_rod_state_changed(state: FishingRod.State) -> void:
 		_timing_dial.update_timing(_rod, false)
 		_timing_dial.show()
 	elif state == FishingRod.State.WAITING and _rod.fish_secured:
-		_timing_dial.show_result("Fish secured", "Click to reel in")
+		_timing_dial.show_result(true)
 	if state == FishingRod.State.CASTING:
 		_hooked_count = 0
 		_notification_remaining = 0.0
@@ -187,7 +187,7 @@ func _show_full_sack_feedback() -> void:
 
 func _on_fish_timing_finished(succeeded: bool) -> void:
 	if not succeeded:
-		_timing_dial.show_result("Fish slipped away", "Cast again")
+		_timing_dial.show_result(false)
 		_fish_result_remaining = 1.2
 
 

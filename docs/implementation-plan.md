@@ -978,7 +978,7 @@ In the live level, sweep aim through a full circle while standing still on a tes
 
 ## Milestone 45 — Fish timing presentation
 
-**Planned.** Fish timing checks feel more exciting, with the strongest feedback reserved for the California sheephead.
+**Verified December 13, 2026.** Fish timing checks feel more exciting, with the strongest feedback reserved for the California sheephead.
 
 - Improve the fish timing dial's entrance, stage changes, success, and miss feedback. Take creative liberty with motion, sound, accents, and fish-specific cues. Keep the marker, green window, and progress count easy to read throughout the interaction.
 - Give the rarest fish a distinctly stronger three-stage presentation, building anticipation across the checks and paying off the final success. Keep the existing input timing and rarity difficulty as the baseline and keep the first-catch discovery reveal readable after landing.
@@ -986,6 +986,12 @@ In the live level, sweep aim through a full circle while standing still on a tes
 **Verification**
 
 Use the fish timing practice scene and the live fishing flow to compare a common fish, a rare fish, and the trophy. Verify success, misses, timeout, Slip guard, and pause and resume. Review the rendered cues at both test sizes and listen for stacked sounds during stage transitions and the subsequent discovery reveal.
+
+**Results**
+
+- Kept the marker, timing windows and input path unchanged. Added outward rays, a segmented rim and brighter success zone. The California sheephead builds a gold crown and three-beat rising chord, then earns a crown burst. Secured and missed results use separate motion and symbols.
+- Compared common, rare and trophy sequences in practice and live sessions at both sizes. Spawned fish on valid casts, clearing interfering trash and sack contents between trials. Verified rare pause/resume froze progress, reviewed misses and checked the first-catch reveal. Recorded the mix and listened through the trophy sequence. Removed the automatic focus tick at landing and delayed discovery by 0.23 s, cancelling it on early dismissal. Updated the discovery tests after their immediate sound assertions failed.
+- Godot 4.7.2 fishing, catchable fish (including timeout and Slip guard), audio, discovery and session flow passed. Local practice/live comparisons and audio are in build/review. Next, check sunset contact and replay in M46.
 
 ## Milestone 46 — Sunset shadow and footwear
 

@@ -52,6 +52,7 @@ var _voices: AudioStreamPlaybackPolyphonic
 var _music_gain_db: float
 var _music_ducked: bool = false
 var _music_fade: Tween
+var _catch_frame: int = -1
 
 @onready var _music: AudioStreamPlayer = $Music
 @onready var _effects: AudioStreamPlayer = $Effects
@@ -123,15 +124,25 @@ func on_rod_state_changed(state: FishingRod.State) -> void:
 		FishingRod.State.RETRIEVING: play_cue(Cue.REEL)
 
 
-func on_fish_timing_finished(succeeded: bool) -> void:
-	play_cue(Cue.TIMING_SUCCESS if succeeded else Cue.TIMING_FAILURE)
+func on_timing_advanced(rod: FishingRod) -> void:
+	# The stage counter has already advanced. Climb a major triad on the trophy.
+	play_cue(Cue.TIMING_SUCCESS, 0.9 if rod.fish_timing_stage == 2 else 1.125)
+
+
+func on_fish_timing_finished(succeeded: bool, rod: FishingRod) -> void:
+	if succeeded:
+		play_cue(Cue.TIMING_SUCCESS, 1.35 if rod.fish_timing_checks == 3 else 1.125)
+	else:
+		play_cue(Cue.TIMING_FAILURE)
 
 
 func on_catches_returned(count: int, _type_name: String) -> void:
+	if count > 0:
+		_catch_frame = Engine.get_process_frames()
 	play_cue(Cue.CATCH if count > 0 else Cue.MISS)
 
 
 func _on_focus_changed(control: Control) -> void:
 	var button: BaseButton = control as BaseButton
-	if button != null and not button.disabled:
+	if button != null and not button.disabled and Engine.get_process_frames() != _catch_frame:
 		play_cue(Cue.NAVIGATE)

@@ -89,9 +89,14 @@ func _on_fish_landed(species: FishSpecies, length_cm: int, sale_value: int) -> v
 	_discovered_fish[species.species_id] = true
 	_world.process_mode = Node.PROCESS_MODE_DISABLED
 	set_hud_visible(false)
-	if _audio != null:
-		_audio.play_cue(AudioScript.Cue.TROPHY_DISCOVERY if species.rarity == FishSpecies.Rarity.TROPHY else AudioScript.Cue.FISH_DISCOVERY)
 	_fish_reveal.present(species, length_cm, sale_value)
+	if _audio != null:
+		# Let the landing sound lead into the illustration's entrance.
+		var cue: AudioScript.Cue = AudioScript.Cue.TROPHY_DISCOVERY if species.rarity == FishSpecies.Rarity.TROPHY else AudioScript.Cue.FISH_DISCOVERY
+		var reveal_sound: Tween = create_tween()
+		reveal_sound.tween_interval(0.23)
+		reveal_sound.tween_callback(_audio.play_cue.bind(cue))
+		_fish_reveal.dismissed.connect(reveal_sound.kill, CONNECT_ONE_SHOT)
 
 
 func _on_trash_landed(kind_id: StringName) -> void:
