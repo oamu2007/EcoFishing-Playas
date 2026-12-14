@@ -97,9 +97,10 @@ func _draw() -> void:
 		lean = 1.4 * smoothstep(1.2, 4.6, _motion_time)
 		bob = sin(_motion_time * 1.65) * 0.38 + 0.9 * smoothstep(1.2, 4.6, _motion_time)
 	var chest: Vector2 = Vector2(lean, bob)
-	draw_set_transform(Vector2(0, 14), 0.0, Vector2(1.0, 0.26))
-	draw_circle(Vector2.ZERO, 16.0, Color(0.19, 0.17, 0.15, 0.25), true, -1.0, true)
-	draw_set_transform(Vector2.ZERO)
+	if not _looking_away:
+		draw_set_transform(Vector2(0, 14), 0.0, Vector2(1.0, 0.26))
+		draw_circle(Vector2.ZERO, 16.0, Color(0.19, 0.17, 0.15, 0.25), true, -1.0, true)
+		draw_set_transform(Vector2.ZERO)
 	var left: Vector2 = _foot(true)
 	var right: Vector2 = _foot(false)
 	var left_far: bool = left.y < right.y if absf(_travel.y) > 0.5 else _travel.x >= 0.0
@@ -183,6 +184,9 @@ func _draw_boot(chest: Vector2, ankle: Vector2, left: bool, far: bool) -> void:
 	var knee: Vector2 = hip.lerp(ankle, 0.5) + Vector2(facing.x * 2.8, facing.y * 1.3)
 	var cloth: Color = DENIM.darkened(0.22) if far else DENIM_LIGHT
 	_joint(hip, knee, ankle, cloth, 3.8)
+	if _looking_away:
+		_draw_rear_boot(ankle)
+		return
 	var toe: Vector2 = ankle + Vector2(facing.x * 4.3 + side * 0.85, 0.6 + facing.y * 2.1)
 	_segment(ankle, toe, INK, 3.55)
 	_segment(ankle, toe, BOOT, 2.45)
@@ -191,6 +195,23 @@ func _draw_boot(chest: Vector2, ankle: Vector2, left: bool, far: bool) -> void:
 		draw_line(heel - Vector2(2.1, 0), heel + Vector2(2.1, 0), SOLE, 1.2, true)
 	else:
 		draw_line(ankle + Vector2(0, 2), toe + Vector2(0, 2), SOLE, 1.3, true)
+
+
+func heel_contact(left: bool) -> Vector2:
+	return _foot(left) + Vector2(0, 3.5)
+
+
+func _draw_rear_boot(ankle: Vector2) -> void:
+	# Only the knees follow the settling torso. Both heel blocks stay level.
+	draw_set_transform(ankle)
+	_outline([Vector2(-3.5, -3.6), Vector2(3.5, -3.6), Vector2(3.9, 1.4),
+		Vector2(3.1, 3.2), Vector2(-3.1, 3.2), Vector2(-3.9, 1.4)], BOOT)
+	draw_line(Vector2(-3.1, -2.9), Vector2(3.1, -2.9), SOLE, 1.0, true)
+	draw_rect(Rect2(-0.8, -4.3, 1.6, 3.4), JACKET_SHADE)
+	draw_line(Vector2(-3.3, 1.1), Vector2(3.3, 1.1), INK, 1.25, true)
+	draw_line(Vector2(-3.1, 2.2), Vector2(3.1, 2.2), SOLE, 1.15, true)
+	draw_line(Vector2(3.1, -2.5), Vector2(3.3, 0.3), JACKET_LIGHT, 0.65, true)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _segment(a: Vector2, b: Vector2, tint: Color, radius: float) -> void:

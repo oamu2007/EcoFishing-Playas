@@ -995,7 +995,7 @@ Use the fish timing practice scene and the live fishing flow to compare a common
 
 ## Milestone 46 — Sunset shadow and footwear
 
-**Planned.** The angler's boots sit convincingly on the sand, and one unified shadow follows the scene's sunset lighting.
+**Verified December 13, 2026.** The angler's boots sit convincingly on the sand, and one unified shadow follows the scene's sunset lighting.
 
 - Fix the double shadow by unifying the character and scene shadow treatment for the sunset pose. Align it with the feet and the light direction through playback.
 - Rework the rear-facing shoes so they match the main character's boots, sit on the same ground plane, and stay grounded during the settling motion. Keep the option to replay or return to the same session.
@@ -1003,6 +1003,12 @@ Use the fish timing practice scene and the live fishing flow to compare a common
 **Verification**
 
 Inspect the full shot at both test sizes from entrance through the hold. Compare several frames for boot placement and shadow overlap. Open the scene through the compendium, replay it, and return to the preserved session. Run Godot startup and the relevant fishing, timing, and ending checks and record the results for this pass.
+
+**Results**
+
+- Removed the gameplay oval from the sunset pose. The shore projects one fading silhouette from both heel contacts away from the moving sun. Rear boots have separate cuffs, pull tabs, lit edges and flat soles. The torso settles above fixed ankles.
+- Ran the compendium sequence at normal speed at 1280 × 720 and 800 × 450. Compared entrance, settling and hold at 1.3, 3.2, 5 and 12.5 seconds. Return preserved the session snapshot, replay reset elapsed time and Escape restored play. Local before/after sheets are build/review/ending1280.png and ending800.png.
+- Godot 4.7.2 editor import completed with the existing nested build/m41-stage project skipped. Startup and normal close after 120 frames, fishing, catchable fish timing, fish, refinement, session flow and sunset ending passed. Also walked in four directions and checked shoreline collision at both sizes. No pending checks in M44–46. Review captures stay local and the submitted build is unchanged.
 
 ## Scope guardrails
 

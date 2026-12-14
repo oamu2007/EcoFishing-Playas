@@ -86,7 +86,7 @@ func _draw() -> void:
 		Vector2(960, 211), Vector2(960, 230)], Color("#67546b"))
 	_draw_headland(evening)
 	_draw_coast()
-	_draw_shadow()
+	_draw_shadow(sun)
 	_draw_gull(Vector2(485, 126) + Vector2(_elapsed * 12.0, 4.0 * sin(_elapsed * 0.8)), 0.83, 0.0)
 	_draw_gull(Vector2(444, 143) + Vector2(_elapsed * 11.0, 5.0 * sin(_elapsed * 0.5)), 0.55, 1.2)
 
@@ -151,12 +151,19 @@ func _draw_headland(evening: float) -> void:
 		draw_rect(Rect2(x + 3, y + 1 - height, 2.5, 1.6), Color(FOAM, light * 0.76))
 
 
-func _draw_shadow() -> void:
-	var feet: Vector2 = ANGLER + Vector2(0, 49)
-	var shadow: Color = Color("#35243e99")
-	var end: Color = Color("#35243e00")
-	draw_polygon([feet + Vector2(-27, 0), feet + Vector2(25, 0),
-		feet + Vector2(-90, 99), feet + Vector2(-208, 99)], [shadow,shadow,end,end])
+func _draw_shadow(sun: Vector2) -> void:
+	var left: Vector2 = _angler.transform * _angler.heel_contact(true) * FRAME_SIZE / size
+	var right: Vector2 = _angler.transform * _angler.heel_contact(false) * FRAME_SIZE / size
+	var contact: Vector2 = (left + right) * 0.5
+	var away: Vector2 = sun.direction_to(contact)
+	var reach: Vector2 = away * 151.0
+	var edge: Vector2 = Vector2(13, 0)
+	var shade: Color = Color("#39243fc2")
+	var fade: Color = Color("#39243f00")
+	# One silhouette, with a notch of lit sand between the heels.
+	draw_polygon([left - edge, left + edge, contact + away * 12.0, right - edge, right + edge,
+		contact + reach + Vector2(56, 0), contact + reach - Vector2(56, 0)],
+		[shade, shade, shade, shade, shade, fade, fade])
 
 
 func _surge(x: float) -> float:
