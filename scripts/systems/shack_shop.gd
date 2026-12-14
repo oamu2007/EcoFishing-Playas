@@ -5,6 +5,7 @@ signal purchases_changed
 signal cleanup_funded(project: CleanupProject)
 signal offshore_net_purchased
 signal sale_completed
+signal net_credited
 signal purchase_completed
 
 const SaveData = preload("res://scripts/systems/save_data.gd")
@@ -47,7 +48,8 @@ func sell_selected(selection: Array[Sack.Entry]) -> int:
 	coins += earned
 	_sack.remove_entries(selection)
 	purchases_changed.emit()
-	sale_completed.emit()
+	if earned > 0:
+		sale_completed.emit()
 	return earned
 
 
@@ -166,8 +168,11 @@ func buy_offshore_net() -> bool:
 
 
 func credit_intercepted_trash(value: int) -> void:
+	if value <= 0:
+		return
 	coins += value
 	purchases_changed.emit()
+	net_credited.emit()
 
 
 func capture_state() -> Dictionary:

@@ -13,6 +13,7 @@ var _shop: ShackShop
 var _net: Node2D
 var _meter: ProgressBar
 var _interceptions: Dictionary[int, int] = {}
+var _credits: int = 0
 var _capture: bool = false
 
 
@@ -32,6 +33,8 @@ func _run() -> void:
 		await process_frame
 		_bind_session()
 		_interceptions.clear()
+		_credits = 0
+		_shop.net_credited.connect(func() -> void: _credits += 1)
 		_manager.trash_intercepted.connect(_record_interception)
 		var older: OceanTrash = _verify_live_rebound()
 		var inbound: OceanTrash = _spawn_arrival()
@@ -39,6 +42,7 @@ func _run() -> void:
 			await _verify_purchase()
 			if _shop.offshore_net_installed:
 				await _verify_interceptions(older, inbound)
+				_check(_credits == _interceptions.size(), "Net cue count differs from interceptions")
 				await _verify_reset()
 		await _main.get_node("GameAudio").prepare_shutdown()
 		_main.free()

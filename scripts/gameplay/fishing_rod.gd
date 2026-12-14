@@ -21,6 +21,8 @@ const FishingLineScript = preload("res://scripts/gameplay/fishing_line.gd")
 @export_range(0.1, 3.0) var cast_duration: float = 1.05
 @export_range(0.1, 3.0) var retrieval_duration: float = 0.85
 @export_range(1, 10) var trash_per_cast: int = 1
+@export_range(0.05, 0.5) var wake_seconds: float = 0.16
+@export_range(10.0, 45.0) var wake_length: float = 28.0
 @export var cast_height: float = 100.0
 @export var line_cast_bow: float = 46.0
 @export var line_landing_slack: float = 26.0
@@ -49,6 +51,9 @@ var _duration_discount: float = 0.0
 var _elapsed: float = 0.0
 var _time_since_landing: float = 0.0
 var _rest_angle: float
+var _wake_origin: Vector2
+var _wake_tail: Vector2
+var _wake_remaining: float = 0.0
 var _return_point: Vector2
 var _start: Vector2 = Vector2.ZERO
 var _target: Vector2 = Vector2.ZERO
@@ -208,6 +213,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	_wake_remaining = maxf(0.0, _wake_remaining - delta)
 	_invalid_feedback = maxf(0.0, _invalid_feedback - delta)
 	match state:
 		State.IDLE:
@@ -236,6 +242,11 @@ func _process(delta: float) -> void:
 			var previous_position: Vector2 = _hook.global_position
 			_hook.global_position = _start.lerp(_return_point, progress)
 			_hook.visual.position = _hand_offset(Vector2.from_angle(_rest_angle)) * progress
+			var surface: Vector2 = _hook.get_line_endpoint()
+			if water_bounds.has_point(surface) and not previous_position.is_equal_approx(_hook.global_position):
+				_wake_origin = surface
+				_wake_tail = _hook.global_position.direction_to(previous_position)
+				_wake_remaining = wake_seconds
 			# Include the final segment before IDLE/completion so fast returns cannot tunnel.
 			retrieval_advanced.emit(previous_position, _hook.global_position, _hook.get_collision_radius())
 			if progress >= 1.0:
@@ -301,7 +312,23 @@ func _refresh_status_visibility() -> void:
 	_status.visible = _help_visible and not input_locked and state != State.TIMING and (is_active() or (show_idle_status and is_near_shore(global_position)))
 
 
+func _draw_wake() -> void:
+	var strength: float = _wake_remaining / wake_seconds
+	var start: Vector2 = _wake_origin + _wake_tail * 5.0
+	if not water_bounds.has_point(start):
+		return
+	for side: float in [-1.0, 1.0]:
+		var wing: Vector2 = _wake_tail.rotated(side * 0.42)
+		var end: Vector2 = (start + wing * wake_length).clamp(water_bounds.position, water_bounds.end)
+		var edge: Vector2 = wing.orthogonal() * 1.2
+		var foam: Color = Color(0.84, 1.0, 0.97, 0.68 * strength)
+		draw_polygon([to_local(start - edge), to_local(start + edge), to_local(end)],
+			[foam, foam, Color(foam, 0.0)])
+
+
 func _draw() -> void:
+	if _wake_remaining > 0.0:
+		_draw_wake()
 	if input_locked or state != State.IDLE:
 		return
 	var aim: Vector2 = get_global_mouse_position()

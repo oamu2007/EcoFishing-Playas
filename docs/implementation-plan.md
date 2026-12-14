@@ -1028,7 +1028,7 @@ Compare before-and-after walking and stopping at 1280 × 720 and 800 × 450, the
 
 ## Milestone 48 — Coin sounds and retrieval wake
 
-**Planned.** Successful sales and net payouts make an audible coin sound. Reeling draws a subtle V-shaped wake behind the hook.
+**Complete.** Successful sales and net payouts make an audible coin sound. Reeling draws a subtle V-shaped wake behind the hook.
 
 - Reuse the existing sale cue if it fits, or give credits a clearer coin cue. Play it when a sale or offshore net interception actually credits the wallet. One successful transaction or credited batch produces one cue. Failed or canceled actions and restored balances produce no payout sound. Keep the automatic cue comfortable during repeated payouts.
 - Draw a small, short-lived V opposite the hook's travel as it moves through the water during retrieval. Let the wake taper and fade. Keep it clear of the fishing line and catch cues, and avoid a wake on land or during a stationary wait.
@@ -1036,6 +1036,11 @@ Compare before-and-after walking and stopping at 1280 × 720 and 800 × 450, the
 **Verification**
 
 Listen to a partial sale, Sell All, and an automatic net payout. Check duplicate input, failed sales, and save reload for spurious sounds. Compare an empty return and returns carrying trash or a fish. Check that the wake follows hook travel, fades after exit from the water, and clears on session reset.
+
+**Results**
+
+- Synthesized a two-strike coin sound. Positive sale batches play at +2 dB, net credits at −4 dB and 0.9 pitch. Listened to partial, Sell All and automatic credit in the WASAPI game mix. Audio, trader, fishing, net and normal startup/close checks passed, including stale selections, repeated input, restore and interception counts.
+- Reviewed successive live frames at both sizes with empty, bottle and fish returns. A 28-unit V follows the visible hook opposite travel, fading over 0.16 s at the water edge. Checked no wake in wait, after fade or on a fresh level. Next is net eligibility and route timing.
 
 ## Milestone 49 — Expensive net and the 10% pollution threshold
 

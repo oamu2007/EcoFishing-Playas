@@ -2,7 +2,7 @@ extends Node
 
 enum Cue {
 	FOOTSTEP, CAST, SPLASH, REEL, CATCH, MISS, TIMING_SUCCESS, TIMING_FAILURE,
-	NAVIGATE, CONFIRM, CANCEL, PICKUP, DROP, SALE, PURCHASE, CLEANUP,
+	NAVIGATE, CONFIRM, CANCEL, PICKUP, DROP, SALE, NET_CREDIT, PURCHASE, CLEANUP,
 	FISH_DISCOVERY, TROPHY_DISCOVERY, SACK_FULL,
 }
 
@@ -22,6 +22,7 @@ const EFFECTS: Dictionary[Cue, AudioStream] = {
 	Cue.CANCEL: preload("res://assets/audio/effects/cancel.wav"),
 	Cue.PICKUP: preload("res://assets/audio/effects/pickup.wav"),
 	Cue.DROP: preload("res://assets/audio/effects/drop.wav"),
+	Cue.NET_CREDIT: preload("res://assets/audio/effects/sale.wav"),
 	Cue.SALE: preload("res://assets/audio/effects/sale.wav"),
 	Cue.PURCHASE: preload("res://assets/audio/effects/purchase.wav"),
 	Cue.CLEANUP: preload("res://assets/audio/effects/cleanup.wav"),
@@ -37,6 +38,7 @@ const CUE_GAIN: Dictionary[Cue, float] = {
 	Cue.TIMING_SUCCESS: 2.0,
 	Cue.TIMING_FAILURE: 2.0,
 	Cue.SALE: 2.0,
+	Cue.NET_CREDIT: -4.0,
 }
 const MINIMUM_GAP_MS: Dictionary[Cue, int] = {Cue.NAVIGATE: 65, Cue.MISS: 110, Cue.FOOTSTEP: 100, Cue.SACK_FULL: 330}
 const SHUTDOWN_GRACE_MS: int = 150

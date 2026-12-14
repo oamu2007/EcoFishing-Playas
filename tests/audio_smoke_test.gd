@@ -62,10 +62,20 @@ func _run() -> void:
 	var item: Button = trader.get_node("%SackItems").get_child(0)
 	item.pressed.emit()
 	trader.get_node("%TrayItems").get_child(0).pressed.emit()
+	world.sack.store("Bottle", 4, false)
+	var selection: Array[Sack.Entry] = [world.sack.entries().back()]
+	_check(world.shop.sell_selected(selection) == 4 and world.shop.sell_selected(selection) == 0, "Partial sale repeated")
+	_check(_seen(AudioScript.Cue.SALE) == 1, "Partial sale cue count")
+	await create_timer(0.55).timeout
 	_key(KEY_F)
 	_key(KEY_F)
 	_check(_seen(AudioScript.Cue.PICKUP) == 1 and _seen(AudioScript.Cue.DROP) == 1, "Inventory staging lost its pickup or drop cue")
-	_check(_seen(AudioScript.Cue.SALE) == 1 and world.sack.item_count == 0, "A full or repeated sale played the wrong sound")
+	_check(_seen(AudioScript.Cue.SALE) == 2 and world.sack.item_count == 0, "A full or repeated sale played the wrong sound")
+	await create_timer(0.55).timeout
+	world.shop.credit_intercepted_trash(3)
+	world.shop.credit_intercepted_trash(0)
+	world.shop.restore_state(world.shop.capture_state())
+	_check(_seen(AudioScript.Cue.NET_CREDIT) == 1 and _seen(AudioScript.Cue.SALE) == 2, "Credit or restore duplicated a payout cue")
 	var trader_at: float = music.get_playback_position()
 	await create_timer(0.3).timeout
 	_check_music(main, music, stream, trader_at)

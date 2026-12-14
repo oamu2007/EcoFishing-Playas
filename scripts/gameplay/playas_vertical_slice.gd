@@ -105,6 +105,7 @@ func bind_audio(audio: AudioScript) -> void:
 	catches.catches_returned.connect(audio.on_catches_returned)
 	cleanup_work.work_started.connect(audio.play_cue.bind(AudioScript.Cue.CLEANUP).unbind(1))
 	shop.sale_completed.connect(audio.play_cue.bind(AudioScript.Cue.SALE))
+	shop.net_credited.connect(audio.play_cue.bind(AudioScript.Cue.NET_CREDIT, 0.9))
 	shop.purchase_completed.connect(audio.play_cue.bind(AudioScript.Cue.PURCHASE))
 
 
