@@ -72,7 +72,10 @@ func _write_slots() -> void:
 			for index: int in world.shop.cleanup_projects.size():
 				if not world.shop.is_cleanup_complete(index):
 					_check(world.shop.buy_cleanup(index), "Could not fund final cleanup")
-			_check(world.shop.buy_offshore_net(), "Could not install net")
+			for item: OceanTrash in world.trash_manager.items.duplicate():
+				item.attach_to(world, Vector2.ZERO)
+				item.finish_collection()
+			_check(world.pollution.current_pollution == 0 and world.shop.buy_offshore_net(), "Could not install net")
 			for index: int in world.sack.free_slots:
 				_land_trash(world)
 			_check(world.sack.free_slots == 0, "Fixture did not fill the final Sack")

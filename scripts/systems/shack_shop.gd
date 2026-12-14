@@ -3,6 +3,7 @@ extends Node
 
 signal purchases_changed
 signal cleanup_funded(project: CleanupProject)
+signal net_conditions_changed
 signal offshore_net_purchased
 signal sale_completed
 signal net_credited
@@ -32,6 +33,7 @@ func initialize(sack: Sack, rod: FishingRod, pollution: PollutionSystem) -> void
 	_sack = sack
 	_rod = rod
 	_pollution = pollution
+	_pollution.pollution_changed.connect(net_conditions_changed.emit.unbind(1))
 	_starter_capacity = sack.capacity
 
 
@@ -151,8 +153,12 @@ func is_offshore_net_unlocked() -> bool:
 	return offshore_net_cost > 0 and _completed_projects.size() == cleanup_projects.size()
 
 
+func net_water_ready() -> bool:
+	return _pollution.current_pollution < 10
+
+
 func can_buy_offshore_net() -> bool:
-	return is_offshore_net_unlocked() and not offshore_net_installed and coins >= offshore_net_cost
+	return is_offshore_net_unlocked() and not offshore_net_installed and coins >= offshore_net_cost and net_water_ready()
 
 
 func buy_offshore_net() -> bool:

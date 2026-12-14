@@ -129,8 +129,10 @@ func _guidance() -> String:
 		return "Move right to the shoreline with WASD or the arrow keys."
 	if _shop.offshore_net_installed:
 		return "The offshore net sells incoming trash and keeps the water at 0%."
-	if _pollution.permanent_points == 0 and _pollution.current_pollution > 0:
-		return "Clear floating trash between arrivals to reach 0%."
+	if _shop.is_offshore_net_unlocked():
+		if not _shop.net_water_ready():
+			return "Clear floating trash to get below 10% for the offshore net."
+		return "Below 10%%! Buy the offshore net at the shack for %d gold." % _shop.offshore_net_cost
 	if _pollution.normalized_pollution <= _fish_threshold:
 		return "Cast at white-ringed fish and time the catch."
 	if _pollution.trash_collected == 0:

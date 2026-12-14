@@ -82,8 +82,9 @@ func bind_shop(shop: ShackShop, sack: Sack, rod: FishingRod) -> void:
 		button.pressed.connect(_buy_cleanup.bind(index))
 		_cleanup_buttons.append(button)
 	if shop.offshore_net_cost > 0:
-		var effect: String = "Unlocks after all %d cleanup projects.\nAuto-sells incoming trash and removes all floating pollution." % shop.cleanup_projects.size()
+		var effect: String = "Needs all %d cleanup projects and pollution below 10%%.\nAuto-sells incoming trash and removes all floating pollution." % shop.cleanup_projects.size()
 		_offshore_net_button = _add_catalog_card(_net_offer, "Offshore trash net", effect, OFFSHORE_NET_ART)
+		shop.net_conditions_changed.connect(_refresh_offshore_net_offer)
 		_offshore_net_button.pressed.connect(_buy_offshore_net)
 	_rod_add_ons_section.visible = not shop.rod_add_ons.is_empty()
 	for index: int in shop.rod_add_ons.size():
@@ -380,6 +381,8 @@ func _refresh_offshore_net_offer() -> void:
 		status = "Installed"
 	elif not _shop.is_offshore_net_unlocked():
 		status = "Locked · %s" % price
+	elif not _shop.net_water_ready():
+		status = "Clear trash · %s" % price
 	_set_availability(_offshore_net_button, not _shop.can_buy_offshore_net(), status, _shop.offshore_net_cost)
 
 

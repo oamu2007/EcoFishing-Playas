@@ -1044,7 +1044,7 @@ Listen to a partial sale, Sell All, and an automatic net payout. Check duplicate
 
 ## Milestone 49 — Expensive net and the 10% pollution threshold
 
-**Planned.** The offshore net is a major late-game purchase available after all cleanup projects are complete and current total pollution is below 10%.
+**Complete.** The offshore net is a major late-game purchase available after all cleanup projects are complete and current total pollution is below 10%.
 
 - Raise the price substantially from the M46 checkpoint's 72 gold. Keep it locked behind the existing cleanup catalog and tune the cost against a normal route without a California sheephead catch. Record the new price and the additional time or sales needed to earn it.
 - Keep the existing 30/70 pollution calculation and live rebound. Players can reach 0–9% before installing the net. Require current total pollution below 10% in addition to completing the cleanup catalog and having enough gold. Show the condition on the shop card and recheck it when the player attempts to purchase. At 10% or above, a player who meets the other conditions must clear more trash before buying. After installation, preserve stable 0% and automatic sales.
@@ -1053,6 +1053,11 @@ Listen to a partial sale, Sell All, and an automatic net payout. Check duplicate
 **Verification**
 
 Complete all cleanup projects and earn enough gold. Confirm the purchase is blocked at exactly 10%, then verify eligibility at 9% and 0%. Exercise a pre-purchase rebound across the threshold and confirm the purchase state updates. Verify insufficient funds still block the purchase, then buy the net with ordinary income and confirm the exact single charge, stable 0%, and exact-once automatic credits. Load saves made before and after installation.
+
+**Results**
+
+- Doubled the price from 72 to 144. The trader and purchase command require the complete catalog, funds and current total below 10%. No change to the 30/70 model. Verified 9 → 10 → 9 with the trader open, failed funds and incomplete cleanup, purchase at 9 and 0, one debit, stable zero and one credit per interception.
+- Input routes at both sizes reached 0% at 425.8 s, rebounded to 5% and funded the net without a trophy. Archived c8be74d reached purchase at 608.3 s with 292 gross. New route reached 802.4 s (+194.1 s), 367 gross, 157 on hand and 13 left. Three interceptions added 9 gold. Shop, cleanup projects, net, sunset and save write/read passed. Also loaded all three slots written by c8be74d, including the installed net. Next is optional bait.
 
 ## Milestone 50 — Barnacle bait for California sheephead
 

@@ -117,6 +117,16 @@ func _verify_purchase() -> void:
 	_check(button.disabled and not _shop.is_offshore_net_unlocked() and not _shop.buy_offshore_net(), "Net unlocked with a permanent project still unpurchased")
 	_check(_shop.buy_cleanup(last) and _shop.is_offshore_net_unlocked(), "Completing the last permanent project did not unlock the net")
 	_check(_world.pollution.permanent_points == 0 and _world.pollution.current_pollution > 0, "Final permanent purchase changed the floating load before the net")
+	_check(cost == 144, "Unexpected net price")
+	var pollution: PollutionSystem = _world.pollution
+	pollution.register_trash(-1, 9 - pollution.current_pollution)
+	_check(pollution.current_pollution == 9 and not button.disabled and _shop.can_buy_offshore_net(), "9% should qualify")
+	pollution.register_trash(-2, 1)
+	var balance: int = _shop.coins
+	button.pressed.emit()
+	_check(pollution.current_pollution == 10 and button.disabled and not _shop.buy_offshore_net() and _shop.coins == balance, "Rebound to 10% failed to block purchase")
+	pollution.collect(-2)
+	_check(not button.disabled, "Returning to 9% did not refresh the shop")
 	_shop.coins = cost - 1
 	_shop.purchases_changed.emit()
 	_check(button.disabled and not _shop.buy_offshore_net() and _shop.coins == cost - 1, "Unaffordable net purchase changed the wallet")
