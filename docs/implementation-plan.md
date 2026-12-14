@@ -18,7 +18,7 @@ The release candidate has a refreshed playable character and a pause-menu compen
 
 ## Current checkpoint
 
-[Milestones 37–41](#milestone-37--playable-character-art) are implemented and verified on the local Windows PC. The shareable build and the remaining manual checks are recorded under [Milestone 41](#milestone-41--release-verification-and-shareable-windows-build).
+[Milestone 41](#milestone-41--release-verification-and-shareable-windows-build) records the submitted Windows build at `c9fbbe5` and its verification. The post-submission [character pass](#milestone-42--character-poses-and-animation-polish) and [sunset ending](#milestone-43--sunset-ending-polish) form the baseline on `visual-polish`. Start the follow-up with [Milestone 44](#milestone-44--angler-aim-and-pose-continuity), then polish fish timing feedback and correct the sunset pose.
 
 ## Completed baseline
 
@@ -922,6 +922,75 @@ Test a save with the net and one missing regular species, and a save with all re
 - Ask a first-time player to try Help, the trader, fish timing, and the first three Sack trips.
 - Listen for the music loop seam and overlapping footstep, interface, and fishing cues.
 - Run the packaged game on a second Windows device to check startup, graphics, pacing, UI legibility, and audio.
+
+## Milestone 42 — Character poses and animation polish
+
+**Verified December 13, 2026.** The angler's arms and legs read clearly in motion, the feet feel planted, and the hands appear to support the rod through the full fishing cycle.
+
+- Review the running game first. Capture walking in all directions, starting and stopping, changing facing, idling, casting, waiting with a fish on the line, and reeling in. Use the captures to identify which poses and transitions need work.
+- Refine or replace the relevant artwork and animation in the player scene and `scripts/gameplay/angler_art.gd`. Adjust joint orientation, posing, front-to-back layering, stride timing, and blends as needed. Take creative liberties with the rig, silhouettes, and motion within the game's illustrated coastal style. Check that elbows, knees, feet, and grips make sense when facing every direction.
+- Keep fishing mechanics and player controls consistent with the submitted build. Check rod and line attachment for each tier and fitted add-on, and match walking contact to footprints and footsteps.
+
+**Verification**
+
+Compare short before-and-after clips from the actual level at 1280 × 720 and 800 × 450. Check directional turns, foot sliding, limb layering and bending, the held rod through cast and retrieval, and the transition back to idle. Run the relevant fishing and player regression checks.
+
+**Results**
+
+- Recorded the running M41 source at `c9fbbe5` before editing. The angled sleeve produced a sharp spike, the shaft covered the hand, and vertical steps used side-facing boots. Compared sampled frame sequences from the actual level at both sizes through four directions, turns, stops, idle, cast, timing, secured wait, retrieval and recovery. The capture fixture held a fish at the target to repeat the bite. Mouse aim varied between walks.
+- Rounded the joints, added front and rear views, eased turns, and shortened the projected vertical step after the first pass hid a boot. Actual travel now drives boot placement, sand prints and alternating footstep cues together. A second hand braces the handle. The rod and fittings lift together while the hook keeps its original water-plane path.
+- Godot 4.7.2 passed refinement including four-direction planted contact, fishing including all three rod textures with all four fitting combinations, fish, catchable fish, offshore reach, shop, trader, cleanup and Dummy audio checks. Reviewed the grip, tip and line through the catch at both sizes. Local comparison sheet in `build/visual-polish-review/angler.png`. Next, carry the rear pose into M43.
+
+## Milestone 43 — Sunset ending polish
+
+**Verified December 13, 2026.** The ending shows the same angler quietly taking in the clean Playas coastline at sunset. The character's pose and the shot make the moment read without explanation.
+
+- Review the complete ending at normal playback speed, including its entrance, the time spent holding on the scene, and the return to play. Start with `scenes/ui/sunset_ending.tscn` and the sunset shore artwork. Take creative liberties with posing, framing, lighting, color, water motion, and pacing. Carry over recognizable design details from M42 and check the rear-facing limbs and silhouette against the sunset.
+- Keep the established ending unlock, replay, and return-to-play flow. Keep the post-submission work separate from the submitted build.
+
+**Verification**
+
+Capture the finished ending at both test sizes and check its composition and motion in playback. Use the compendium to open it, return to play, replay it, and verify that the session is intact. Run Godot import and startup plus the relevant animation, fishing, and ending checks. Record the creative choices, verification, and any remaining visual issues in the roadmap.
+
+**Results**
+
+- Replaced the side brim and projecting elbows with the rear cap strap, lowered arms and a small settling motion. Moved the figure higher against the water, added rim light and a long shadow, and let the title fade away by seven seconds. The sun descends over twelve seconds while the surf, reflected light and scarf keep moving. The hold remains player-controlled.
+- Ran the compendium sequence at normal speed in Godot 4.7.2 on Intel Iris Xe at 1280 × 720 and 800 × 450. Reviewed sampled frames from entrance through 12.5 seconds and return, then reopened and exited with Escape. The session snapshot matched after return. Session flow and sunset ending tests passed, including locked cases, trophy-free unlock, saved eligibility, suspended play and replay reset. Local comparison sheet in `build/visual-polish-review/sunset.png`.
+- Editor import passed with the existing nested `build/m41-stage` project skipped. Main-scene startup and normal close after 120 frames passed. A separate forced `--quit-after 120` run left audio playback objects and `navigate.wav` in use at exit. No outstanding visual blocker appeared in the sampled frames. The comparison sheets are local review files. A second-device pacing check remains open with the M41 manual checks.
+
+## Milestone 44 — Angler aim and pose continuity
+
+**Next.** The rod stays visible and in the same hand as the angler aims around the water. Accessories, clothing, facial features, and planted feet stay visually consistent.
+
+- Reproduce the disappearing rod when aiming straight up and around the upward diagonal transitions. Fix the draw order and grip placement so the full rod reads against the angler in every direction. Keep the same anatomical hand on the grip across facing changes, with the other hand free to brace it. Check the rod tip, line, and fitted add-ons through casting and retrieval.
+- Fix the visible shirt change and sudden switches of the cap glint and mouth when aiming downward. Keep these details anchored to the appropriate part of the character, with coherent front, side, and rear poses.
+- Separate stationary foot orientation from mouse aim. Keep the feet planted in a believable stance while the upper body aims. Change the stance naturally when walking or turning the body and retain alignment with footfalls and footprints.
+
+**Verification**
+
+In the live level, sweep aim through a full circle while standing still on a test setup that permits every direction. Repeat valid shoreline casts and returns with all rod tiers and representative fittings. Inspect frames just before, at, and after straight up and straight down, including the hands, shirt, mouth, cap, feet, rod tip, and line. Compare at 1280 × 720 and 800 × 450. Recheck walking, collisions, and the fishing cycle.
+
+## Milestone 45 — Fish timing presentation
+
+**Planned.** Fish timing checks feel more exciting, with the strongest feedback reserved for the California sheephead.
+
+- Improve the fish timing dial's entrance, stage changes, success, and miss feedback. Take creative liberty with motion, sound, accents, and fish-specific cues. Keep the marker, green window, and progress count easy to read throughout the interaction.
+- Give the rarest fish a distinctly stronger three-stage presentation, building anticipation across the checks and paying off the final success. Keep the existing input timing and rarity difficulty as the baseline and keep the first-catch discovery reveal readable after landing.
+
+**Verification**
+
+Use the fish timing practice scene and the live fishing flow to compare a common fish, a rare fish, and the trophy. Verify success, misses, timeout, Slip guard, and pause and resume. Review the rendered cues at both test sizes and listen for stacked sounds during stage transitions and the subsequent discovery reveal.
+
+## Milestone 46 — Sunset shadow and footwear
+
+**Planned.** The angler's boots sit convincingly on the sand, and one unified shadow follows the scene's sunset lighting.
+
+- Fix the double shadow by unifying the character and scene shadow treatment for the sunset pose. Align it with the feet and the light direction through playback.
+- Rework the rear-facing shoes so they match the main character's boots, sit on the same ground plane, and stay grounded during the settling motion. Keep the option to replay or return to the same session.
+
+**Verification**
+
+Inspect the full shot at both test sizes from entrance through the hold. Compare several frames for boot placement and shadow overlap. Open the scene through the compendium, replay it, and return to the preserved session. Run Godot startup and the relevant fishing, timing, and ending checks and record the results for this pass.
 
 ## Scope guardrails
 

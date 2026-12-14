@@ -80,7 +80,7 @@ func _ready() -> void:
 	_footprints = FootprintsScript.new()
 	add_child(_footprints)
 	move_child(_footprints, $Environment.get_index() + 1)
-	_footprints.configure(_player)
+	_player.boot_landed.connect(_footprints.place_print)
 	_add_sand_details()
 
 
@@ -156,7 +156,6 @@ func can_restore_state(data: Dictionary, catalog: Dictionary[StringName, FishSpe
 
 func restore_state(data: Dictionary, catalog: Dictionary[StringName, FishSpecies]) -> void:
 	_player.global_position = data.position
-	_footprints.configure(_player)
 	shop.restore_state(data.shop)
 	sack.restore_state(data.sack, catalog)
 	cleanup_work.restore_completed(data.shop.projects)
