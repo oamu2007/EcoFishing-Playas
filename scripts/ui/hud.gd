@@ -4,9 +4,12 @@ signal menu_requested
 signal help_visibility_changed(enabled: bool)
 signal sack_full_warned
 
+const BaitScript = preload("res://scripts/gameplay/barnacle_bait.gd")
 const CatchResolverScript = preload("res://scripts/systems/catch_resolver.gd")
 const TimingDialScript = preload("res://scripts/ui/fish_timing_dial.gd")
 
+var _bait: BaitScript
+var _expiry_notice: float = 0.0
 var _notification_remaining: float = 0.0
 var _hooked_count: int = 0
 var _sack: Sack
@@ -17,6 +20,8 @@ var _fish_threshold: float
 var _guard_used: bool = false
 var _fish_result_remaining: float = 0.0
 
+@onready var _badge: PanelContainer = $BaitBadge
+@onready var _stock: Label = $BaitBadge/Stock
 @onready var _progress: Label = $ProgressPanel/Margin/Readouts/Progress
 @onready var _notification: Label = $Notification
 @onready var _help: PanelContainer = $ControlsPanel
@@ -58,7 +63,33 @@ func bind_session(pollution: PollutionSystem, catches: CatchResolverScript, rod:
 	_hint.text = _guidance()
 
 
+func bind_bait(bait: BaitScript) -> void:
+	_bait = bait
+	_bait.expired.connect(_on_bait_expired)
+
+
+func _on_bait_expired() -> void:
+	_expiry_notice = 3.0
+
+
+func _update_bait() -> void:
+	_badge.visible = _shop.offshore_net_installed
+	if not _badge.visible:
+		return
+	var message: String = "Buy at the shack"
+	if _bait.remaining > 0.0:
+		message = "Sheephead boost  %d s" % ceili(_bait.remaining)
+	elif _expiry_notice > 0.0:
+		message = "Sheephead boost ended"
+	elif _shop.bait_stock > 0:
+		message = "Right-click water to throw"
+	_stock.text = "Bait ×%d   •   %s" % [_shop.bait_stock, message]
+
+
 func _process(delta: float) -> void:
+	if _bait != null:
+		_expiry_notice = maxf(0.0, _expiry_notice - delta)
+		_update_bait()
 	_notification_remaining = maxf(0.0, _notification_remaining - delta)
 	if _rod != null:
 		if _rod.state == FishingRod.State.TIMING:

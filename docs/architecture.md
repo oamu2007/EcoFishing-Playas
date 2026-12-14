@@ -96,6 +96,12 @@ The level injects its Sack into `Player` and `CatchResolver`. The Sack holds nam
 
 Typed `RodUpgrade` and `SackUpgrade` resources configure ordered gear tiers. `RodAddOn` resources define the card icon, timing forgiveness, and cast or reel discounts. The shop tracks ownership by rod tier and add-on and applies the effects for the equipped rod. The rod uses the active effects to show Slip guard and Quick spool sprites under its pivot. A purchase debits only on success. The shop also owns funding flags for eleven `CleanupProject` resources and applies each project's stated reduction to `PollutionSystem` once. The full catalog removes 70 permanent points. Arrivals affect only floating points.
 
+### Barnacle bait
+
+The trader keeps doses in `ShackShop` outside the Sack. Session passes unhandled right clicks to the level's `BarnacleBait` node. The node checks the idle rod's normal range and water bounds before spending a dose. Its physics clock stops with the world. It draws a shell cluster and shrinking ring while the HUD shows stock and remaining time. A second throw cannot replace the active dose.
+
+`CatchableFishManager` uses weight 25 for California sheephead while the dose is active, alongside 100 total regular weight. Normal weight is 0.25. The spawn clock, visitor limit, live fish and timing difficulty stay the same. Saves include shop stock and an optional world position and remaining duration. Absent fields in earlier slots default to empty. Loading restores the boost without a purchase, sound or random roll.
+
 ### Offshore trash net
 
 `ShackShop` checks all eleven permanent projects, the 144-gold balance and current total pollution below 10% at purchase. The open trader follows pollution changes, including rebounds. Existing installations restore independently of the price and gate. A successful purchase records ownership, disables the effective floating contribution, and tells `World` to deploy the net scene. `PollutionSystem` keeps live IDs so remaining debris can still be fished. The water and ambient fish ease to the clean visuals while the HUD and catchable fish use the immediate 0% value.

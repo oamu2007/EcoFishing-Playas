@@ -1,5 +1,6 @@
 extends Node2D
 
+const BaitScript = preload("res://scripts/gameplay/barnacle_bait.gd")
 const AmbientFishScript = preload("res://scripts/gameplay/ambient_fish.gd")
 const WaterSplashScript = preload("res://scripts/gameplay/water_splash.gd")
 var _splash: Node2D
@@ -19,6 +20,7 @@ var shore_start: Vector2
 var shore_end: Vector2
 var _walkable_bounds: Rect2
 
+@onready var bait: BaitScript = $BarnacleBait
 @onready var pollution: PollutionSystem = $PollutionSystem
 @onready var trash_manager: TrashManager = $TrashManager
 @onready var _ocean: Polygon2D = $Environment/Ocean
@@ -68,6 +70,8 @@ func _ready() -> void:
 	trash_manager.initialize(rod, shore_start, shore_end, start_with_trash)
 	catchable_fish.fish_spawned.connect(catches.register_target)
 	catchable_fish.fish_departed.connect(catches.unregister_target)
+	bait.initialize(rod, shop)
+	catchable_fish.bait = bait
 	catchable_fish.initialize(pollution, rod, shore_start, shore_end)
 	_water.global_position = bounds.position
 	_water.configure_size(bounds.size)
@@ -97,6 +101,7 @@ func can_open_shack() -> bool:
 func bind_audio(audio: AudioScript) -> void:
 	_footprints.stepped.connect(audio.on_footstep)
 	rod.state_changed.connect(audio.on_rod_state_changed)
+	bait.deployed.connect(audio.play_cue.bind(AudioScript.Cue.SPLASH))
 	rod.hook_landed.connect(audio.play_cue.bind(AudioScript.Cue.SPLASH).unbind(1))
 	rod.cast_rejected.connect(_on_cast_rejected.bind(audio))
 	rod.fish_timing_advanced.connect(audio.on_timing_advanced.bind(rod))
@@ -134,7 +139,7 @@ func capture_state() -> Dictionary:
 	return {
 		"position": _player.global_position, "shop": shop.capture_state(), "sack": sack.capture_state(),
 		"trash": trash_manager.capture_state(), "fish": catchable_fish.capture_state(),
-		"removed": pollution.trash_collected,
+		"bait": bait.capture_state(), "removed": pollution.trash_collected,
 	}
 
 
@@ -145,6 +150,8 @@ func can_restore_state(data: Dictionary, catalog: Dictionary[StringName, FishSpe
 	}):
 		return false
 	if not SaveData.point_in(data.position, _walkable_bounds) or data.removed < 0 or not shop.can_restore_state(data.shop):
+		return false
+	if not bait.can_restore_state(data.get("bait", {}), data.shop.net):
 		return false
 	for id: StringName in data.shop.projects:
 		if not cleanup_work.has_site(id):
@@ -158,6 +165,7 @@ func can_restore_state(data: Dictionary, catalog: Dictionary[StringName, FishSpe
 func restore_state(data: Dictionary, catalog: Dictionary[StringName, FishSpecies]) -> void:
 	_player.global_position = data.position
 	shop.restore_state(data.shop)
+	bait.restore_state(data.get("bait", {}))
 	sack.restore_state(data.sack, catalog)
 	cleanup_work.restore_completed(data.shop.projects)
 	var net_x: float = _offshore_net.global_position.x if shop.offshore_net_installed else -INF

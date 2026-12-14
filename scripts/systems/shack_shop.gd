@@ -15,8 +15,10 @@ const SaveData = preload("res://scripts/systems/save_data.gd")
 @export var rod_add_ons: Array[RodAddOn] = []
 @export var sack_upgrades: Array[SackUpgrade] = []
 @export var cleanup_projects: Array[CleanupProject] = []
+@export_range(1, 500) var bait_cost: int = 48
 @export_range(0, 500) var offshore_net_cost: int = 0
 
+var bait_stock: int = 0
 var coins: int = 0
 var rod_tier: int = 0
 var sack_tier: int = 0
@@ -173,6 +175,24 @@ func buy_offshore_net() -> bool:
 	return true
 
 
+func buy_bait() -> bool:
+	if not offshore_net_installed or coins < bait_cost:
+		return false
+	coins -= bait_cost
+	bait_stock += 1
+	purchases_changed.emit()
+	purchase_completed.emit()
+	return true
+
+
+func spend_bait() -> bool:
+	if not offshore_net_installed or bait_stock <= 0:
+		return false
+	bait_stock -= 1
+	purchases_changed.emit()
+	return true
+
+
 func credit_intercepted_trash(value: int) -> void:
 	if value <= 0:
 		return
@@ -187,7 +207,7 @@ func capture_state() -> Dictionary:
 		if is_cleanup_complete(index):
 			project_ids.append(cleanup_projects[index].site_id)
 	return {
-		"coins": coins, "rod": rod_tier, "sack": sack_tier,
+		"coins": coins, "bait_stock": bait_stock, "rod": rod_tier, "sack": sack_tier,
 		"add_ons": _owned_rod_add_ons.keys(), "projects": project_ids, "net": offshore_net_installed,
 	}
 
@@ -199,6 +219,9 @@ func can_restore_state(data: Dictionary) -> bool:
 	}):
 		return false
 	if not SaveData.integer_in(data.coins, 0, 0x7FFFFFFF) or not SaveData.integer_in(data.rod, 0, rod_upgrades.size()) or not SaveData.integer_in(data.sack, 0, sack_upgrades.size()):
+		return false
+	var stock: Variant = data.get("bait_stock", 0)
+	if not stock is int or not SaveData.integer_in(stock, 0, 0x7FFFFFFF) or (stock > 0 and not data.net):
 		return false
 	if data.projects.size() > cleanup_projects.size() or data.add_ons.size() > (data.rod + 1) * rod_add_ons.size():
 		return false
@@ -227,6 +250,7 @@ func capacity_for_tier(tier: int) -> int:
 
 
 func restore_state(data: Dictionary) -> void:
+	bait_stock = data.get("bait_stock", 0)
 	coins = data.coins
 	rod_tier = data.rod
 	sack_tier = data.sack

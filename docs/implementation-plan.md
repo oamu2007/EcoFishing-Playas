@@ -1061,7 +1061,7 @@ Complete all cleanup projects and earn enough gold. Confirm the purchase is bloc
 
 ## Milestone 50 — Barnacle bait for California sheephead
 
-**Planned.** After installing the net, the player can repeatedly buy expensive single-use barnacle bait and throw it into the sea to improve the odds of a California sheephead visit for a short time.
+**Complete.** After installing the net, the player can repeatedly buy expensive single-use barnacle bait and throw it into the sea to improve the odds of a California sheephead visit for a short time.
 
 - Add a repeatable trader purchase with a clear price and an owned count. Support stocking multiple doses and spending them individually. Explain where and how to throw one. A valid throw visibly places a dose in the water and consumes one from stock. An invalid or canceled throw preserves it.
 - Give each deployed dose a visible, temporary effect that increases sheephead encounter odds without guaranteeing one. Remove the bait and its bonus when it expires. Define how overlapping throws affect the bonus, and keep that behavior and remaining duration clear to the player.
@@ -1070,6 +1070,12 @@ Complete all cleanup projects and earn enough gold. Confirm the purchase is bloc
 **Verification**
 
 Confirm the shop unlock follows net installation. Buy multiple doses and check exact charges. Throw valid and invalid doses, observe expiry, and compare seeded sheephead encounter rates with and without bait. Exercise overlapping throws, pause, save and load, and New Game. Verify the normal ending path still works without the trophy or bait.
+
+**Results**
+
+- Each 48-gold dose costs 16 ordinary trash sales by item. After installation, stock multiple doses and right-click water in range with the rod idle. A shell cluster, shrinking ring, stock badge, countdown and expiry message mark the 45-second window. The throw is immediate. Invalid clicks and further throws during a boost spend nothing.
+- Sheephead weight rises from 0.25 to 25 against 100 regular weight, about 0.25% to 20% per new visitor. The window exceeds the 26-second visitor lifetime so a full beach can turn over. Seed 83021 produced 28 vs 1,959 sheephead in 10,000 rolls each and returned to 28 after expiry.
+- Verified two exact purchases, invalid and overlapping throws, pause, expiry, empty stock, reset, malformed data, saved position and remaining time across relaunch, and M46 slots. Reviewed shop, deployment and expiry at both sizes. Trader, net, fish and regular sunset passed. Next is the integrated input route.
 
 ## Milestone 51 — Integrated polish and progression check
 

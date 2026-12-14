@@ -24,13 +24,14 @@ var _audio: AudioScript
 
 func _ready() -> void:
 	_hud.bind_session(_world.pollution, _world.catches, _world.rod, _world.sack, _world.shop, _world.catchable_fish.pollution_threshold)
+	_hud.bind_bait(_world.bait)
 	_hud.menu_requested.connect(menu_requested.emit)
 	_hud.help_visibility_changed.connect(_world.rod.set_help_visible)
 	_world.cleanup_work.work_started.connect(_hud.announce_cleanup)
 	_world.catches.fish_landed.connect(_on_fish_landed)
 	_world.catches.trash_landed.connect(_on_trash_landed)
 	_fish_reveal.dismissed.connect(_close_fish_reveal)
-	_shack_panel.bind_shop(_world.shop, _world.sack, _world.rod)
+	_shack_panel.bind_shop(_world.shop, _world.sack, _world.rod, _world.bait.duration)
 	_coin_balance.bind_shop(_world.shop)
 	_shack_panel.close_requested.connect(_close_shop)
 
@@ -76,6 +77,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("open_shack"):
 			get_viewport().set_input_as_handled()
 			_close_shop()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+		var point: Vector2 = _world.get_canvas_transform().affine_inverse() * event.position
+		if _world.bait.throw_at(point):
+			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("open_shack") and _world.can_open_shack():
 		get_viewport().set_input_as_handled()
 		_world.set_shop_open(true)

@@ -19,6 +19,7 @@ var _selection: Array[Sack.Entry] = []
 var _rod_buttons: Array[Button] = []
 var _sack_buttons: Array[Button] = []
 var _cleanup_buttons: Array[Button] = []
+var _bait_button: Button
 var _offshore_net_button: Button
 var _rod_add_on_buttons: Array[Button] = []
 
@@ -39,6 +40,7 @@ var _rod_add_on_buttons: Array[Button] = []
 @onready var _tray_items: VBoxContainer = %TrayItems
 @onready var _gear: VBoxContainer = %Gear
 @onready var _cleanup: VBoxContainer = %Cleanup
+@onready var _bait_offer: VBoxContainer = %BaitOffer
 @onready var _net_offer: VBoxContainer = %OffshoreNetOffer
 @onready var _current_gear: Label = %CurrentGear
 @onready var _rod_add_ons_section: VBoxContainer = %RodAddOnsSection
@@ -60,7 +62,7 @@ func _ready() -> void:
 		_set_drop_destination(zone, true)
 
 
-func bind_shop(shop: ShackShop, sack: Sack, rod: FishingRod) -> void:
+func bind_shop(shop: ShackShop, sack: Sack, rod: FishingRod, bait_duration: float) -> void:
 	_shop = shop
 	_sack = sack
 	_rod = rod
@@ -86,6 +88,9 @@ func bind_shop(shop: ShackShop, sack: Sack, rod: FishingRod) -> void:
 		_offshore_net_button = _add_catalog_card(_net_offer, "Offshore trash net", effect, OFFSHORE_NET_ART)
 		shop.net_conditions_changed.connect(_refresh_offshore_net_offer)
 		_offshore_net_button.pressed.connect(_buy_offshore_net)
+		var instructions: String = "Right-click water in casting range. Boosts California sheephead visits for %d s. One dose at a time." % roundi(bait_duration)
+		_bait_button = _add_catalog_card(_bait_offer, "Barnacle bait", instructions, preload("res://assets/fish/california_sheephead.svg"))
+		_bait_button.pressed.connect(_buy_bait)
 	_rod_add_ons_section.visible = not shop.rod_add_ons.is_empty()
 	for index: int in shop.rod_add_ons.size():
 		var add_on: RodAddOn = shop.rod_add_ons[index]
@@ -365,6 +370,9 @@ func _refresh_catalog() -> void:
 		_set_availability(button, not _shop.can_buy_cleanup(index), "Complete" if complete else "%d gold" % project.cost, project.cost)
 	if _offshore_net_button != null:
 		_refresh_offshore_net_offer()
+		_bait_offer.visible = _shop.offshore_net_installed
+		var stock: String = "%d gold\n%d owned" % [_shop.bait_cost, _shop.bait_stock]
+		_set_availability(_bait_button, not _shop.offshore_net_installed or _shop.coins < _shop.bait_cost, stock, _shop.bait_cost)
 	for index: int in _rod_add_on_buttons.size():
 		var add_on: RodAddOn = _shop.rod_add_ons[index]
 		var status: String = "%d gold" % add_on.cost
@@ -438,6 +446,11 @@ func _buy_sack(index: int) -> void:
 func _buy_cleanup(index: int) -> void:
 	if visible and _page == Page.BUY and _shop.buy_cleanup(index):
 		_feedback.text = "Permanent pollution fell by %d percentage points. Return to shore to see the work." % _shop.cleanup_projects[index].pollution_reduction
+
+
+func _buy_bait() -> void:
+	if visible and _page == Page.BUY and _shop.buy_bait():
+		_feedback.text = "Barnacle bait ×%d. Right-click the water from shore to throw one." % _shop.bait_stock
 
 
 func _buy_offshore_net() -> void:
