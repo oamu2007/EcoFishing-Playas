@@ -2,7 +2,7 @@ extends Node
 
 enum Cue {
 	FOOTSTEP, CAST, SPLASH, REEL, CATCH, MISS, TIMING_SUCCESS, TIMING_FAILURE,
-	NAVIGATE, CONFIRM, CANCEL, PICKUP, DROP, SALE, PURCHASE, CLEANUP,
+	NAVIGATE, CONFIRM, CANCEL, PICKUP, DROP, SALE, NET_CREDIT, PURCHASE, CLEANUP,
 	FISH_DISCOVERY, TROPHY_DISCOVERY, SACK_FULL,
 }
 
@@ -22,6 +22,7 @@ const EFFECTS: Dictionary[Cue, AudioStream] = {
 	Cue.CANCEL: preload("res://assets/audio/effects/cancel.wav"),
 	Cue.PICKUP: preload("res://assets/audio/effects/pickup.wav"),
 	Cue.DROP: preload("res://assets/audio/effects/drop.wav"),
+	Cue.NET_CREDIT: preload("res://assets/audio/effects/sale.wav"),
 	Cue.SALE: preload("res://assets/audio/effects/sale.wav"),
 	Cue.PURCHASE: preload("res://assets/audio/effects/purchase.wav"),
 	Cue.CLEANUP: preload("res://assets/audio/effects/cleanup.wav"),
@@ -37,6 +38,7 @@ const CUE_GAIN: Dictionary[Cue, float] = {
 	Cue.TIMING_SUCCESS: 2.0,
 	Cue.TIMING_FAILURE: 2.0,
 	Cue.SALE: 2.0,
+	Cue.NET_CREDIT: -4.0,
 }
 const MINIMUM_GAP_MS: Dictionary[Cue, int] = {Cue.NAVIGATE: 65, Cue.MISS: 110, Cue.FOOTSTEP: 100, Cue.SACK_FULL: 330}
 const SHUTDOWN_GRACE_MS: int = 150
@@ -48,12 +50,15 @@ const SHUTDOWN_GRACE_MS: int = 150
 @export_range(0.05, 1.0, 0.01) var pause_fade_seconds: float = 0.24
 
 var _last_cues: Dictionary[Cue, int] = {}
+var _reward_voices: AudioStreamPlaybackPolyphonic
 var _voices: AudioStreamPlaybackPolyphonic
 var _music_gain_db: float
 var _music_ducked: bool = false
 var _music_fade: Tween
+var _catch_frame: int = -1
 
 @onready var _music: AudioStreamPlayer = $Music
+@onready var _rewards: AudioStreamPlayer = $Rewards
 @onready var _effects: AudioStreamPlayer = $Effects
 
 
@@ -65,6 +70,8 @@ func _ready() -> void:
 		track.loop_offset = clampf(loop_start_seconds, 0.0, maxf(0.0, track.get_length() - 0.1))
 		_music.stream = track
 		_music.play()
+	_rewards.play()
+	_reward_voices = _rewards.get_stream_playback()
 	_effects.play()
 	_voices = _effects.get_stream_playback()
 	get_viewport().gui_focus_changed.connect(_on_focus_changed)
@@ -86,6 +93,8 @@ func _stop_all() -> void:
 	if _music_fade != null:
 		_music_fade.kill()
 	_music.stop()
+	_rewards.stop()
+	_reward_voices = null
 	_effects.stop()
 	_voices = null
 
@@ -107,7 +116,10 @@ func play_cue(cue: Cue, pitch: float = 1.0) -> void:
 	var now: int = Time.get_ticks_msec()
 	if _last_cues.has(cue) and now - _last_cues[cue] < MINIMUM_GAP_MS.get(cue, 0):
 		return
-	var voice: int = _voices.play_stream(EFFECTS[cue], 0.0, CUE_GAIN.get(cue, 0.0), pitch)
+	# Rapid purchases and navigation can fill the general effects player.
+	var reward: bool = cue in [Cue.SALE, Cue.NET_CREDIT, Cue.FISH_DISCOVERY, Cue.TROPHY_DISCOVERY]
+	var player: AudioStreamPlaybackPolyphonic = _reward_voices if reward else _voices
+	var voice: int = player.play_stream(EFFECTS[cue], 0.0, CUE_GAIN.get(cue, 0.0), pitch)
 	if voice != AudioStreamPlaybackPolyphonic.INVALID_ID:
 		_last_cues[cue] = now
 		cue_started.emit(cue)
@@ -123,15 +135,25 @@ func on_rod_state_changed(state: FishingRod.State) -> void:
 		FishingRod.State.RETRIEVING: play_cue(Cue.REEL)
 
 
-func on_fish_timing_finished(succeeded: bool) -> void:
-	play_cue(Cue.TIMING_SUCCESS if succeeded else Cue.TIMING_FAILURE)
+func on_timing_advanced(rod: FishingRod) -> void:
+	# The stage counter has already advanced. Climb a major triad on the trophy.
+	play_cue(Cue.TIMING_SUCCESS, 0.9 if rod.fish_timing_stage == 2 else 1.125)
+
+
+func on_fish_timing_finished(succeeded: bool, rod: FishingRod) -> void:
+	if succeeded:
+		play_cue(Cue.TIMING_SUCCESS, 1.35 if rod.fish_timing_checks == 3 else 1.125)
+	else:
+		play_cue(Cue.TIMING_FAILURE)
 
 
 func on_catches_returned(count: int, _type_name: String) -> void:
+	if count > 0:
+		_catch_frame = Engine.get_process_frames()
 	play_cue(Cue.CATCH if count > 0 else Cue.MISS)
 
 
 func _on_focus_changed(control: Control) -> void:
 	var button: BaseButton = control as BaseButton
-	if button != null and not button.disabled:
+	if button != null and not button.disabled and Engine.get_process_frames() != _catch_frame:
 		play_cue(Cue.NAVIGATE)

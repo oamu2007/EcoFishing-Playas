@@ -21,6 +21,8 @@ const FishingLineScript = preload("res://scripts/gameplay/fishing_line.gd")
 @export_range(0.1, 3.0) var cast_duration: float = 1.05
 @export_range(0.1, 3.0) var retrieval_duration: float = 0.85
 @export_range(1, 10) var trash_per_cast: int = 1
+@export_range(0.05, 0.5) var wake_seconds: float = 0.16
+@export_range(10.0, 45.0) var wake_length: float = 28.0
 @export var cast_height: float = 100.0
 @export var line_cast_bow: float = 46.0
 @export var line_landing_slack: float = 26.0
@@ -48,6 +50,11 @@ var _forgiven_misses: int = 0
 var _duration_discount: float = 0.0
 var _elapsed: float = 0.0
 var _time_since_landing: float = 0.0
+var _rest_angle: float
+var _wake_origin: Vector2
+var _wake_tail: Vector2
+var _wake_remaining: float = 0.0
+var _return_point: Vector2
 var _start: Vector2 = Vector2.ZERO
 var _target: Vector2 = Vector2.ZERO
 var _invalid_feedback: float = 0.0
@@ -150,6 +157,10 @@ func get_aim_direction() -> Vector2:
 	return _pivot.global_transform.x.normalized()
 
 
+func get_cast_direction() -> Vector2:
+	return Vector2.from_angle(_rest_angle) if is_active() else get_aim_direction()
+
+
 func get_hook_water_position() -> Vector2:
 	return _hook.global_position
 
@@ -202,11 +213,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	_wake_remaining = maxf(0.0, _wake_remaining - delta)
 	_invalid_feedback = maxf(0.0, _invalid_feedback - delta)
 	match state:
 		State.IDLE:
 			var aim: Vector2 = get_global_mouse_position()
-			_pivot.look_at(aim)
+			var direction: Vector2 = global_position.direction_to(aim)
+			_pivot.rotation = direction.angle()
+			_pivot.position = _hand_offset(direction)
 			var reason: String = invalid_target_reason(aim)
 			_status.text = "Ready - click to cast" if reason.is_empty() else reason
 		State.CASTING:
@@ -215,6 +229,7 @@ func _process(delta: float) -> void:
 			_hook.global_position = _start.lerp(_target, progress)
 			# Height is presentation only: the Area2D follows the water-plane path.
 			_hook.set_height(4.0 * cast_height * progress * (1.0 - progress))
+			_hook.visual.position += _hand_offset(Vector2.from_angle(_rest_angle)) * (1.0 - progress)
 			if progress >= 1.0:
 				_time_since_landing = 0.0
 				_set_state(State.WAITING)
@@ -225,8 +240,13 @@ func _process(delta: float) -> void:
 			_elapsed += delta
 			var progress: float = clampf(_elapsed / equipped_retrieval_duration(), 0.0, 1.0)
 			var previous_position: Vector2 = _hook.global_position
-			_hook.global_position = _start.lerp(_tip.global_position, progress)
-			_hook.set_height(0.0)
+			_hook.global_position = _start.lerp(_return_point, progress)
+			_hook.visual.position = _hand_offset(Vector2.from_angle(_rest_angle)) * progress
+			var surface: Vector2 = _hook.get_line_endpoint()
+			if water_bounds.has_point(surface) and not previous_position.is_equal_approx(_hook.global_position):
+				_wake_origin = surface
+				_wake_tail = _hook.global_position.direction_to(previous_position)
+				_wake_remaining = wake_seconds
 			# Include the final segment before IDLE/completion so fast returns cannot tunnel.
 			retrieval_advanced.emit(previous_position, _hook.global_position, _hook.get_collision_radius())
 			if progress >= 1.0:
@@ -239,12 +259,39 @@ func _process(delta: float) -> void:
 			if _elapsed >= fish_timing_duration:
 				_finish_fish_timing(false)
 	if is_active():
+		_pose_rod()
 		_line.follow_endpoints(_tip.global_position, _hook.get_line_endpoint(), _desired_line_slack(), delta)
 		if state != State.CASTING:
 			_time_since_landing += delta
 	_refresh_status_visibility()
 	_status.modulate = Color(1.0, 0.4, 0.3) if _invalid_feedback > 0.0 else Color.WHITE
 	queue_redraw()
+
+
+# Project the right hand forward and to the angler's right. Keep the
+# shore/range origin fixed even when the hand crosses the body.
+func _hand_offset(direction: Vector2) -> Vector2:
+	return Vector2(8.0 * direction.x - 13.0 * direction.y, 3.0 * direction.y) - Vector2(8, 0)
+
+
+# Animate the tackle together. The water-plane sweep still ends at the original tip.
+func _pose_rod() -> void:
+	var lift: float = 0.0
+	match state:
+		State.CASTING:
+			var t: float = _elapsed / equipped_cast_duration()
+			lift = 0.78 * sin(PI * minf(t / 0.42, 1.0)) - 0.12 * sin(PI * t)
+		State.TIMING:
+			lift = 0.16 + 0.07 * sin(_time_since_landing * 15.0)
+		State.WAITING:
+			lift = 0.12 if fish_secured else 0.0
+		State.RETRIEVING:
+			var t: float = _elapsed / equipped_retrieval_duration()
+			lift = lerpf(0.12 if fish_secured else 0.0, 0.0, t) + sin(PI * t) * (0.36 + 0.07 * sin(TAU * t * 3.0))
+	# Steep casts have less room to lift before the shaft crosses the face.
+	var arc: float = smoothstep(-PI * 0.5, -0.35, _rest_angle)
+	_pivot.rotation = _rest_angle - lift * arc
+	_pivot.position = _hand_offset(Vector2.from_angle(_rest_angle)) + Vector2(-3.0, -4.0) * lift
 
 
 func _desired_line_slack() -> float:
@@ -265,7 +312,23 @@ func _refresh_status_visibility() -> void:
 	_status.visible = _help_visible and not input_locked and state != State.TIMING and (is_active() or (show_idle_status and is_near_shore(global_position)))
 
 
+func _draw_wake() -> void:
+	var strength: float = _wake_remaining / wake_seconds
+	var start: Vector2 = _wake_origin + _wake_tail * 5.0
+	if not water_bounds.has_point(start):
+		return
+	for side: float in [-1.0, 1.0]:
+		var wing: Vector2 = _wake_tail.rotated(side * 0.42)
+		var end: Vector2 = (start + wing * wake_length).clamp(water_bounds.position, water_bounds.end)
+		var edge: Vector2 = wing.orthogonal() * 1.2
+		var foam: Color = Color(0.84, 1.0, 0.97, 0.68 * strength)
+		draw_polygon([to_local(start - edge), to_local(start + edge), to_local(end)],
+			[foam, foam, Color(foam, 0.0)])
+
+
 func _draw() -> void:
+	if _wake_remaining > 0.0:
+		_draw_wake()
 	if input_locked or state != State.IDLE:
 		return
 	var aim: Vector2 = get_global_mouse_position()
@@ -281,14 +344,23 @@ func _draw() -> void:
 func _start_cast(target: Vector2) -> void:
 	cast_number += 1
 	_target = target
+	_pivot.position = Vector2.ZERO
 	_pivot.look_at(target)
+	_rest_angle = _pivot.rotation
 	_start = _tip.global_position
+	_return_point = _start
 	_hook.global_position = _start
-	_hook.set_height(0.0)
+	_hook.visual.position = _hand_offset(Vector2.from_angle(_rest_angle))
 	_hook.show()
 	_line.show()
-	_line.connect_endpoints(_start, _start)
+	_pose_rod_at_rest()
+	_line.connect_endpoints(_tip.global_position, _hook.get_line_endpoint())
 	_set_state(State.CASTING)
+
+
+func _pose_rod_at_rest() -> void:
+	_pivot.rotation = _rest_angle
+	_pivot.position = _hand_offset(Vector2.from_angle(_rest_angle))
 
 
 func _press_fish_timing() -> void:
@@ -324,7 +396,8 @@ func _finish_fish_timing(succeeded: bool) -> void:
 func _set_state(new_state: State) -> void:
 	state = new_state
 	_elapsed = 0.0
-	if state == State.IDLE and fish_secured:
+	if state == State.IDLE:
+		_pose_rod_at_rest()
 		fish_secured = false
 	match state:
 		State.CASTING:

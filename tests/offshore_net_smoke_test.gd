@@ -1,6 +1,7 @@
 extends SceneTree
 
 const MAIN: PackedScene = preload("res://scenes/gameplay/main.tscn")
+const AudioScript = preload("res://scripts/gameplay/game_audio.gd")
 const LevelScript = preload("res://scripts/gameplay/playas_vertical_slice.gd")
 
 var _failures: int = 0
@@ -13,6 +14,8 @@ var _shop: ShackShop
 var _net: Node2D
 var _meter: ProgressBar
 var _interceptions: Dictionary[int, int] = {}
+var _sounds: int = 0
+var _credits: int = 0
 var _capture: bool = false
 
 
@@ -32,6 +35,14 @@ func _run() -> void:
 		await process_frame
 		_bind_session()
 		_interceptions.clear()
+		_sounds = 0
+		var audio: AudioScript = _main.get_node("GameAudio")
+		audio.cue_started.connect(func(cue: AudioScript.Cue) -> void:
+			if cue == AudioScript.Cue.NET_CREDIT:
+				_sounds += 1
+		)
+		_credits = 0
+		_shop.net_credited.connect(func() -> void: _credits += 1)
 		_manager.trash_intercepted.connect(_record_interception)
 		var older: OceanTrash = _verify_live_rebound()
 		var inbound: OceanTrash = _spawn_arrival()
@@ -39,6 +50,7 @@ func _run() -> void:
 			await _verify_purchase()
 			if _shop.offshore_net_installed:
 				await _verify_interceptions(older, inbound)
+				_check(_sounds == _credits and _credits == _interceptions.size(), "Net cue count differs from interceptions")
 				await _verify_reset()
 		await _main.get_node("GameAudio").prepare_shutdown()
 		_main.free()
@@ -113,6 +125,16 @@ func _verify_purchase() -> void:
 	_check(button.disabled and not _shop.is_offshore_net_unlocked() and not _shop.buy_offshore_net(), "Net unlocked with a permanent project still unpurchased")
 	_check(_shop.buy_cleanup(last) and _shop.is_offshore_net_unlocked(), "Completing the last permanent project did not unlock the net")
 	_check(_world.pollution.permanent_points == 0 and _world.pollution.current_pollution > 0, "Final permanent purchase changed the floating load before the net")
+	_check(cost == 144, "Unexpected net price")
+	var pollution: PollutionSystem = _world.pollution
+	pollution.register_trash(-1, 9 - pollution.current_pollution)
+	_check(pollution.current_pollution == 9 and not button.disabled and _shop.can_buy_offshore_net(), "9% should qualify")
+	pollution.register_trash(-2, 1)
+	var balance: int = _shop.coins
+	button.pressed.emit()
+	_check(pollution.current_pollution == 10 and button.disabled and not _shop.buy_offshore_net() and _shop.coins == balance, "Rebound to 10% failed to block purchase")
+	pollution.collect(-2)
+	_check(not button.disabled, "Returning to 9% did not refresh the shop")
 	_shop.coins = cost - 1
 	_shop.purchases_changed.emit()
 	_check(button.disabled and not _shop.buy_offshore_net() and _shop.coins == cost - 1, "Unaffordable net purchase changed the wallet")

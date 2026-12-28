@@ -72,7 +72,13 @@ func _write_slots() -> void:
 			for index: int in world.shop.cleanup_projects.size():
 				if not world.shop.is_cleanup_complete(index):
 					_check(world.shop.buy_cleanup(index), "Could not fund final cleanup")
-			_check(world.shop.buy_offshore_net(), "Could not install net")
+			for item: OceanTrash in world.trash_manager.items.duplicate():
+				item.attach_to(world, Vector2.ZERO)
+				item.finish_collection()
+			_check(world.pollution.current_pollution == 0 and world.shop.buy_offshore_net(), "Could not install net")
+			_check(world.shop.buy_bait() and world.shop.buy_bait(), "Failed to stock two doses")
+			_check(world.bait.throw_at(world.rod.global_position + Vector2(180, 0)), "Could not deploy saved dose")
+			world.bait._physics_process(7.0)
 			for index: int in world.sack.free_slots:
 				_land_trash(world)
 			_check(world.sack.free_slots == 0, "Fixture did not fill the final Sack")
@@ -176,6 +182,14 @@ func _verify_restored(session: SessionScript, expected: Dictionary) -> void:
 	var world: LevelScript = session.get_node("World")
 	_check(actual.fish_ids == expected.fish_ids and actual.trash_ids == expected.trash_ids and actual.help == expected.help,
 		"Personal fish or trash history changed after relaunch")
+	if not expected.world.shop.has("bait_stock"):
+		expected = expected.duplicate(true)
+		expected.world.shop.bait_stock = 0
+	var dose: Dictionary = expected.world.get("bait", {})
+	if dose.is_empty():
+		_check(not world.bait.visible, "Load invented bait")
+	else:
+		_check(world.bait.visible and world.bait.global_position == dose.point and absf(world.bait.remaining - dose.remaining) < 0.1, "Load changed active dose")
 	_check(actual.world.shop == expected.world.shop and actual.world.sack == expected.world.sack and actual.world.removed == expected.world.removed,
 		"Wallet, Sack quotes, gear, projects, net, or pollution counters changed after relaunch")
 	var position: Vector2 = actual.world.position

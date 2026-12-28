@@ -18,7 +18,7 @@ The release candidate has a refreshed playable character and a pause-menu compen
 
 ## Current checkpoint
 
-[Milestones 37–41](#milestone-37--playable-character-art) are implemented and verified on the local Windows PC. The shareable build and the remaining manual checks are recorded under [Milestone 41](#milestone-41--release-verification-and-shareable-windows-build).
+[Milestone 41](#milestone-41--release-verification-and-shareable-windows-build) records the submitted Windows build at `c9fbbe5`. Milestones 42–51 are complete on `visual-polish`. [Milestone 51](#milestone-51--integrated-polish-and-progression-check) compares the current shoreline with the verified M46 checkpoint at `c8be74d`. The submitted Windows package is unchanged.
 
 ## Completed baseline
 
@@ -922,6 +922,173 @@ Test a save with the net and one missing regular species, and a save with all re
 - Ask a first-time player to try Help, the trader, fish timing, and the first three Sack trips.
 - Listen for the music loop seam and overlapping footstep, interface, and fishing cues.
 - Run the packaged game on a second Windows device to check startup, graphics, pacing, UI legibility, and audio.
+
+## Milestone 42 — Character poses and animation polish
+
+**Verified December 13, 2026.** The angler's arms and legs read clearly in motion, the feet feel planted, and the hands appear to support the rod through the full fishing cycle.
+
+- Review the running game first. Capture walking in all directions, starting and stopping, changing facing, idling, casting, waiting with a fish on the line, and reeling in. Use the captures to identify which poses and transitions need work.
+- Refine or replace the relevant artwork and animation in the player scene and `scripts/gameplay/angler_art.gd`. Adjust joint orientation, posing, front-to-back layering, stride timing, and blends as needed. Take creative liberties with the rig, silhouettes, and motion within the game's illustrated coastal style. Check that elbows, knees, feet, and grips make sense when facing every direction.
+- Keep fishing mechanics and player controls consistent with the submitted build. Check rod and line attachment for each tier and fitted add-on, and match walking contact to footprints and footsteps.
+
+**Verification**
+
+Compare short before-and-after clips from the actual level at 1280 × 720 and 800 × 450. Check directional turns, foot sliding, limb layering and bending, the held rod through cast and retrieval, and the transition back to idle. Run the relevant fishing and player regression checks.
+
+**Results**
+
+- Recorded the running M41 source at `c9fbbe5` before editing. The angled sleeve produced a sharp spike, the shaft covered the hand, and vertical steps used side-facing boots. Compared sampled frame sequences from the actual level at both sizes through four directions, turns, stops, idle, cast, timing, secured wait, retrieval and recovery. The capture fixture held a fish at the target to repeat the bite. Mouse aim varied between walks.
+- Rounded the joints, added front and rear views, eased turns, and shortened the projected vertical step after the first pass hid a boot. Actual travel now drives boot placement, sand prints and alternating footstep cues together. A second hand braces the handle. The rod and fittings lift together while the hook keeps its original water-plane path.
+- Godot 4.7.2 passed refinement including four-direction planted contact, fishing including all three rod textures with all four fitting combinations, fish, catchable fish, offshore reach, shop, trader, cleanup and Dummy audio checks. Reviewed the grip, tip and line through the catch at both sizes. Local comparison sheet in `build/visual-polish-review/angler.png`. Next, carry the rear pose into M43.
+
+## Milestone 43 — Sunset ending polish
+
+**Verified December 13, 2026.** The ending shows the same angler quietly taking in the clean Playas coastline at sunset. The character's pose and the shot make the moment read without explanation.
+
+- Review the complete ending at normal playback speed, including its entrance, the time spent holding on the scene, and the return to play. Start with `scenes/ui/sunset_ending.tscn` and the sunset shore artwork. Take creative liberties with posing, framing, lighting, color, water motion, and pacing. Carry over recognizable design details from M42 and check the rear-facing limbs and silhouette against the sunset.
+- Keep the established ending unlock, replay, and return-to-play flow. Keep the post-submission work separate from the submitted build.
+
+**Verification**
+
+Capture the finished ending at both test sizes and check its composition and motion in playback. Use the compendium to open it, return to play, replay it, and verify that the session is intact. Run Godot import and startup plus the relevant animation, fishing, and ending checks. Record the creative choices, verification, and any remaining visual issues in the roadmap.
+
+**Results**
+
+- Replaced the side brim and projecting elbows with the rear cap strap, lowered arms and a small settling motion. Moved the figure higher against the water, added rim light and a long shadow, and let the title fade away by seven seconds. The sun descends over twelve seconds while the surf, reflected light and scarf keep moving. The hold remains player-controlled.
+- Ran the compendium sequence at normal speed in Godot 4.7.2 on Intel Iris Xe at 1280 × 720 and 800 × 450. Reviewed sampled frames from entrance through 12.5 seconds and return, then reopened and exited with Escape. The session snapshot matched after return. Session flow and sunset ending tests passed, including locked cases, trophy-free unlock, saved eligibility, suspended play and replay reset. Local comparison sheet in `build/visual-polish-review/sunset.png`.
+- Editor import passed with the existing nested `build/m41-stage` project skipped. Main-scene startup and normal close after 120 frames passed. A separate forced `--quit-after 120` run left audio playback objects and `navigate.wav` in use at exit. No outstanding visual blocker appeared in the sampled frames. The comparison sheets are local review files. A second-device pacing check remains open with the M41 manual checks.
+
+## Milestone 44 — Angler aim and pose continuity
+
+**Verified December 13, 2026.** The rod stays visible and in the same hand as the angler aims around the water. Accessories, clothing, facial features, and planted feet stay visually consistent.
+
+- Reproduce the disappearing rod when aiming straight up and around the upward diagonal transitions. Fix the draw order and grip placement so the full rod reads against the angler in every direction. Keep the same anatomical hand on the grip across facing changes, with the other hand free to brace it. Check the rod tip, line, and fitted add-ons through casting and retrieval.
+- Fix the visible shirt change and sudden switches of the cap glint and mouth when aiming downward. Keep these details anchored to the appropriate part of the character, with coherent front, side, and rear poses.
+- Separate stationary foot orientation from mouse aim. Keep the feet planted in a believable stance while the upper body aims. Change the stance naturally when walking or turning the body and retain alignment with footfalls and footprints.
+
+**Verification**
+
+In the live level, sweep aim through a full circle while standing still on a test setup that permits every direction. Repeat valid shoreline casts and returns with all rod tiers and representative fittings. Inspect frames just before, at, and after straight up and straight down, including the hands, shirt, mouth, cap, feet, rod tip, and line. Compare at 1280 × 720 and 800 × 450. Recheck walking, collisions, and the fishing cycle.
+
+**Results**
+
+- Reproduced the invisible upper shaft and mirrored shirt in the running level at c259fee. The whole pivot had dropped behind the beach. Kept it above the player, projected the right shoulder and wrist around the body, and let the left hand brace during casts. Fixed jacket and cap lighting in screen space, moved the mouth with the face and based planted boots on travel.
+- Swept 360° in 5° steps at 1280 × 720 and 800 × 450. Compared both verticals, ±5° and adjacent diagonals. Reviewed shoreline cast, wait and return with both fittings on each tier. Local frames are in build/review. The first regression run caught a mismatch between the returned hook and shifted tip. The visual now follows the hand offset at launch and return while the collision sweep retains its original endpoints.
+- Godot 4.7.2 startup, fishing (three tiers × four fitting combinations), offshore reach, refinement (movement and boot contacts) and catchable fish passed. Next, compare timing encounters in M45.
+
+## Milestone 45 — Fish timing presentation
+
+**Verified December 13, 2026.** Fish timing checks feel more exciting, with the strongest feedback reserved for the California sheephead.
+
+- Improve the fish timing dial's entrance, stage changes, success, and miss feedback. Take creative liberty with motion, sound, accents, and fish-specific cues. Keep the marker, green window, and progress count easy to read throughout the interaction.
+- Give the rarest fish a distinctly stronger three-stage presentation, building anticipation across the checks and paying off the final success. Keep the existing input timing and rarity difficulty as the baseline and keep the first-catch discovery reveal readable after landing.
+
+**Verification**
+
+Use the fish timing practice scene and the live fishing flow to compare a common fish, a rare fish, and the trophy. Verify success, misses, timeout, Slip guard, and pause and resume. Review the rendered cues at both test sizes and listen for stacked sounds during stage transitions and the subsequent discovery reveal.
+
+**Results**
+
+- Kept the marker, timing windows and input path unchanged. Added outward rays, a segmented rim and brighter success zone. The California sheephead builds a gold crown and three-beat rising chord, then earns a crown burst. Secured and missed results use separate motion and symbols.
+- Compared common, rare and trophy sequences in practice and live sessions at both sizes. Spawned fish on valid casts, clearing interfering trash and sack contents between trials. Verified rare pause/resume froze progress, reviewed misses and checked the first-catch reveal. Recorded the mix and listened through the trophy sequence. Removed the automatic focus tick at landing and delayed discovery by 0.23 s, cancelling it on early dismissal. Updated the discovery tests after their immediate sound assertions failed.
+- Godot 4.7.2 fishing, catchable fish (including timeout and Slip guard), audio, discovery and session flow passed. Local practice/live comparisons and audio are in build/review. Next, check sunset contact and replay in M46.
+
+## Milestone 46 — Sunset shadow and footwear
+
+**Verified December 13, 2026.** The angler's boots sit convincingly on the sand, and one unified shadow follows the scene's sunset lighting.
+
+- Fix the double shadow by unifying the character and scene shadow treatment for the sunset pose. Align it with the feet and the light direction through playback.
+- Rework the rear-facing shoes so they match the main character's boots, sit on the same ground plane, and stay grounded during the settling motion. Keep the option to replay or return to the same session.
+
+**Verification**
+
+Inspect the full shot at both test sizes from entrance through the hold. Compare several frames for boot placement and shadow overlap. Open the scene through the compendium, replay it, and return to the preserved session. Run Godot startup and the relevant fishing, timing, and ending checks and record the results for this pass.
+
+**Results**
+
+- Removed the gameplay oval from the sunset pose. The shore projects one fading silhouette from both heel contacts away from the moving sun. Rear boots have separate cuffs, pull tabs, lit edges and flat soles. The torso settles above fixed ankles.
+- Ran the compendium sequence at normal speed at 1280 × 720 and 800 × 450. Compared entrance, settling and hold at 1.3, 3.2, 5 and 12.5 seconds. Return preserved the session snapshot, replay reset elapsed time and Escape restored play. Local before/after sheets are build/review/ending1280.png and ending800.png.
+- Godot 4.7.2 editor import completed with the existing nested build/m41-stage project skipped. Startup and normal close after 120 frames, fishing, catchable fish timing, fish, refinement, session flow and sunset ending passed. Also walked in four directions and checked shoreline collision at both sizes. No pending checks in M44–46. Review captures stay local and the submitted build is unchanged.
+
+## Milestone 47 — Crisp angler art
+
+**Complete.** The angler stays crisp in motion and has clean arm silhouettes that fit the illustrated scenery.
+
+- Reproduce the blur or smearing during walking, turning, and stopping. Identify its source and remove it or correct the rendering if it comes from scaling, filtering, or pose transitions. Review movement at normal speed as well as frame by frame.
+- Refine or replace the angler art at a resolution and level of detail that fit the scenery and the character's actual on-screen size. Clean up the arm outlines around shoulders, elbows, cuffs, and hands under different facing angles. Keep the coherent right-hand grip, bracing hand, planted feet, and rod and line alignment established in M44. Carry character-art changes into the sunset pose where appropriate and retain its grounded boots and single shadow.
+
+**Verification**
+
+Compare before-and-after walking and stopping at 1280 × 720 and 800 × 450, then inspect idle, aiming, cast, and retrieval arm silhouettes against the beach and the water. Recheck the ending after any shared art changes.
+
+**Results**
+
+- Matched camera smoothing to physics steps and rounded the moving torso offset. Replaced soft overlapping detail strokes and the magnified antialias fringe in the sunset shot with solid shapes. Redrew cap panels, hair, scarf, pack straps, sleeve highlights and rolled cuffs. The far arm passes behind the pack when aiming across the back.
+- Reviewed normal-speed level captures and successive frames at 1280 × 720 and 800 × 450 through walking, turning and stopping. Cast, wait and return passed grip checks on all three rods at both sizes. Fishing and refinement passed. Sunset entrance through hold, replay and return passed at both sizes with stationary soles and one projected shadow. Next up are wallet sounds and the hook wake.
+
+## Milestone 48 — Coin sounds and retrieval wake
+
+**Complete.** Successful sales and net payouts make an audible coin sound. Reeling draws a subtle V-shaped wake behind the hook.
+
+- Reuse the existing sale cue if it fits, or give credits a clearer coin cue. Play it when a sale or offshore net interception actually credits the wallet. One successful transaction or credited batch produces one cue. Failed or canceled actions and restored balances produce no payout sound. Keep the automatic cue comfortable during repeated payouts.
+- Draw a small, short-lived V opposite the hook's travel as it moves through the water during retrieval. Let the wake taper and fade. Keep it clear of the fishing line and catch cues, and avoid a wake on land or during a stationary wait.
+
+**Verification**
+
+Listen to a partial sale, Sell All, and an automatic net payout. Check duplicate input, failed sales, and save reload for spurious sounds. Compare an empty return and returns carrying trash or a fish. Check that the wake follows hook travel, fades after exit from the water, and clears on session reset.
+
+**Results**
+
+- Synthesized a two-strike coin sound. Positive sale batches play at +2 dB, net credits at −4 dB and 0.9 pitch. Listened to partial, Sell All and automatic credit in the WASAPI game mix. Audio, trader, fishing, net and normal startup/close checks passed, including stale selections, repeated input, restore and interception counts.
+- Reviewed successive live frames at both sizes with empty, bottle and fish returns. A 28-unit V follows the visible hook opposite travel, fading over 0.16 s at the water edge. Checked no wake in wait, after fade or on a fresh level. Next is net eligibility and route timing.
+
+## Milestone 49 — Expensive net and the 10% pollution threshold
+
+**Complete.** The offshore net is a major late-game purchase available after all cleanup projects are complete and current total pollution is below 10%.
+
+- Raise the price substantially from the M46 checkpoint's 72 gold. Keep it locked behind the existing cleanup catalog and tune the cost against a normal route without a California sheephead catch. Record the new price and the additional time or sales needed to earn it.
+- Keep the existing 30/70 pollution calculation and live rebound. Players can reach 0–9% before installing the net. Require current total pollution below 10% in addition to completing the cleanup catalog and having enough gold. Show the condition on the shop card and recheck it when the player attempts to purchase. At 10% or above, a player who meets the other conditions must clear more trash before buying. After installation, preserve stable 0% and automatic sales.
+- Keep previously installed nets working when old saves are loaded. Apply the new price and purchase requirements to saves that have yet to buy the net.
+
+**Verification**
+
+Complete all cleanup projects and earn enough gold. Confirm the purchase is blocked at exactly 10%, then verify eligibility at 9% and 0%. Exercise a pre-purchase rebound across the threshold and confirm the purchase state updates. Verify insufficient funds still block the purchase, then buy the net with ordinary income and confirm the exact single charge, stable 0%, and exact-once automatic credits. Load saves made before and after installation.
+
+**Results**
+
+- Doubled the price from 72 to 144. The trader and purchase command require the complete catalog, funds and current total below 10%. No change to the 30/70 model. Verified 9 → 10 → 9 with the trader open, failed funds and incomplete cleanup, purchase at 9 and 0, one debit, stable zero and one credit per interception.
+- Input routes at both sizes reached 0% at 425.8 s, rebounded to 5% and funded the net without a trophy. Archived c8be74d reached purchase at 608.3 s with 292 gross. New route reached 802.4 s (+194.1 s), 367 gross, 157 on hand and 13 left. Three interceptions added 9 gold. Shop, cleanup projects, net, sunset and save write/read passed. Also loaded all three slots written by c8be74d, including the installed net. Next is optional bait.
+
+## Milestone 50 — Barnacle bait for California sheephead
+
+**Complete.** After installing the net, the player can repeatedly buy expensive single-use barnacle bait and throw it into the sea to improve the odds of a California sheephead visit for a short time.
+
+- Add a repeatable trader purchase with a clear price and an owned count. Support stocking multiple doses and spending them individually. Explain where and how to throw one. A valid throw visibly places a dose in the water and consumes one from stock. An invalid or canceled throw preserves it.
+- Give each deployed dose a visible, temporary effect that increases sheephead encounter odds without guaranteeing one. Remove the bait and its bonus when it expires. Define how overlapping throws affect the bonus, and keep that behavior and remaining duration clear to the player.
+- Keep the trophy catchable without bait and optional for the sunset ending. Tune dose cost, lifetime, and probability together so it feels like a meaningful use of late-game gold. Save remaining stock and handle deployed bait consistently across pause, load, and reset. Keep existing save slots compatible.
+
+**Verification**
+
+Confirm the shop unlock follows net installation. Buy multiple doses and check exact charges. Throw valid and invalid doses, observe expiry, and compare seeded sheephead encounter rates with and without bait. Exercise overlapping throws, pause, save and load, and New Game. Verify the normal ending path still works without the trophy or bait.
+
+**Results**
+
+- Each 48-gold dose costs the proceeds from 16 pieces of ordinary trash. After installation, stock multiple doses and right-click water in range with the rod idle. A shell cluster, shrinking ring, stock badge, countdown and expiry message mark the 45-second window. The throw is immediate. Invalid clicks and further throws during a boost spend nothing.
+- Sheephead weight rises from 0.25 to 25 against 100 regular weight, about 0.25% to 20% per new visitor. The window exceeds the 26-second visitor lifetime so a full beach can turn over. Seed 83021 produced 28 vs 1,959 sheephead in 10,000 rolls each and returned to 28 after expiry.
+- Verified two exact purchases, invalid and overlapping throws, pause, expiry, empty stock, reset, malformed data, saved position and remaining time across relaunch, and M46 slots. Reviewed shop, deployment and expiry at both sizes. Trader, net, fish and regular sunset passed. Next is the integrated input route.
+
+## Milestone 51 — Integrated polish and progression check
+
+**Complete.** Verify the revised character, feedback, and late-game economy in the same playable build.
+
+- Run a regular progression route through cleanup, the drop below 10% pollution, net purchase, a credited automatic sale, and bait purchase and use. Record time and gold through the net purchase and compare it with M46. Use ordinary fish and trash income to establish affordability and test the bait effect in a controlled comparison.
+- Run Godot import, main startup, and the relevant fishing, audio, trader, net, save, and ending checks. Review the angler and wake in motion and listen to the coin feedback at gameplay volume. Record results and any remaining manual checks in the roadmap, and update player-facing controls and progression notes where they changed.
+
+**Results**
+
+- Both 1280 × 720 and 800 × 450 input routes passed on Godot 4.7.2 at fixed 60 fps. Ordinary fishing and trash sales earned 367 gold by 802.4 game seconds, up 75 gold and 194.1 s from c8be74d. The 144-gold purchase left 13 gold at 0%. Three automatic credits added 9 gold while pollution stayed at zero. After all four regular fish, sunset played at 1090.3 s without bait or a trophy. Back in play, the first dose was purchased and thrown at 1091.0 s with 119 gold left.
+- Accelerated discovery and net checks exposed exhausted effect voices during bursts of purchases. A separate polyphonic player now reserves capacity for wallet and discovery sounds. Repeated both checks successfully, counted sounds against actual interceptions and listened to the WASAPI mix. Verified the wake direction, placement, wait and fade in the fishing check.
+- Editor import passed with the existing nested m41-stage project skipped. The main scene opened and closed normally after 120 frames. Fishing, cleanup, projects, fish, timing, discovery, offshore reach, refinement, water, shop, trader, net, bait, audio, save relaunch, original M46 saves, session flow and sunset checks passed. Reviewed walking, casting, reeling, the sunset and bait feedback at both sizes. The local review page is `build/review/shoreline-review.html`. Player instructions are in README and the Windows controls guide. No pending M47–51 checks.
 
 ## Scope guardrails
 

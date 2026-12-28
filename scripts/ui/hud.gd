@@ -4,9 +4,12 @@ signal menu_requested
 signal help_visibility_changed(enabled: bool)
 signal sack_full_warned
 
+const BaitScript = preload("res://scripts/gameplay/barnacle_bait.gd")
 const CatchResolverScript = preload("res://scripts/systems/catch_resolver.gd")
 const TimingDialScript = preload("res://scripts/ui/fish_timing_dial.gd")
 
+var _bait: BaitScript
+var _expiry_notice: float = 0.0
 var _notification_remaining: float = 0.0
 var _hooked_count: int = 0
 var _sack: Sack
@@ -17,6 +20,8 @@ var _fish_threshold: float
 var _guard_used: bool = false
 var _fish_result_remaining: float = 0.0
 
+@onready var _badge: PanelContainer = $BaitBadge
+@onready var _stock: Label = $BaitBadge/Stock
 @onready var _progress: Label = $ProgressPanel/Margin/Readouts/Progress
 @onready var _notification: Label = $Notification
 @onready var _help: PanelContainer = $ControlsPanel
@@ -58,7 +63,33 @@ func bind_session(pollution: PollutionSystem, catches: CatchResolverScript, rod:
 	_hint.text = _guidance()
 
 
+func bind_bait(bait: BaitScript) -> void:
+	_bait = bait
+	_bait.expired.connect(_on_bait_expired)
+
+
+func _on_bait_expired() -> void:
+	_expiry_notice = 3.0
+
+
+func _update_bait() -> void:
+	_badge.visible = _shop.offshore_net_installed
+	if not _badge.visible:
+		return
+	var message: String = "Buy at the shack"
+	if _bait.remaining > 0.0:
+		message = "Sheephead boost  %d s" % ceili(_bait.remaining)
+	elif _expiry_notice > 0.0:
+		message = "Sheephead boost ended"
+	elif _shop.bait_stock > 0:
+		message = "Right-click water to throw"
+	_stock.text = "Bait ×%d   •   %s" % [_shop.bait_stock, message]
+
+
 func _process(delta: float) -> void:
+	if _bait != null:
+		_expiry_notice = maxf(0.0, _expiry_notice - delta)
+		_update_bait()
 	_notification_remaining = maxf(0.0, _notification_remaining - delta)
 	if _rod != null:
 		if _rod.state == FishingRod.State.TIMING:
@@ -129,8 +160,10 @@ func _guidance() -> String:
 		return "Move right to the shoreline with WASD or the arrow keys."
 	if _shop.offshore_net_installed:
 		return "The offshore net sells incoming trash and keeps the water at 0%."
-	if _pollution.permanent_points == 0 and _pollution.current_pollution > 0:
-		return "Clear floating trash between arrivals to reach 0%."
+	if _shop.is_offshore_net_unlocked():
+		if not _shop.net_water_ready():
+			return "Clear floating trash to get below 10% for the offshore net."
+		return "Below 10%%! Buy the offshore net at the shack for %d gold." % _shop.offshore_net_cost
 	if _pollution.normalized_pollution <= _fish_threshold:
 		return "Cast at white-ringed fish and time the catch."
 	if _pollution.trash_collected == 0:
@@ -165,7 +198,7 @@ func _on_rod_state_changed(state: FishingRod.State) -> void:
 		_timing_dial.update_timing(_rod, false)
 		_timing_dial.show()
 	elif state == FishingRod.State.WAITING and _rod.fish_secured:
-		_timing_dial.show_result("Fish secured", "Click to reel in")
+		_timing_dial.show_result(true)
 	if state == FishingRod.State.CASTING:
 		_hooked_count = 0
 		_notification_remaining = 0.0
@@ -187,7 +220,7 @@ func _show_full_sack_feedback() -> void:
 
 func _on_fish_timing_finished(succeeded: bool) -> void:
 	if not succeeded:
-		_timing_dial.show_result("Fish slipped away", "Cast again")
+		_timing_dial.show_result(false)
 		_fish_result_remaining = 1.2
 
 

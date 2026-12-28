@@ -61,6 +61,7 @@ func _run() -> void:
 	var item: OceanTrash = manager.items[0]
 	var target: Vector2 = item.global_position
 	var player: CharacterBody2D = world.get_node("Player")
+	_check_steps(world, player)
 	var offset: Vector2 = rod.global_position - player.global_position
 	player.global_position = Vector2(world.shore_start.x, target.y) - offset
 	rod.set_process(false)
@@ -144,3 +145,24 @@ func _check_rod_boundaries(world: LevelScript) -> void:
 			approaching = manager.items.back()
 			_check(approaching.is_arriving, "A slot freed at the cap did not start another arrival")
 			approaching._physics_process(3.0)
+
+
+func _check_steps(world: LevelScript, player: CharacterBody2D) -> void:
+	var art: Node2D = player.get_node("AnglerArt")
+	var sounds: Array[bool] = []
+	var record: Callable = func(left: bool) -> void: sounds.append(left)
+	world._footprints.stepped.connect(record)
+	for direction: Vector2 in [Vector2.RIGHT, Vector2.UP, Vector2.LEFT, Vector2.DOWN]:
+		var before: int = sounds.size()
+		for tick: int in 52:
+			player.global_position += direction * 2.0
+			art.advance_step(direction * 2.0)
+			art.follow_player(1.0 / 60.0, direction * 120.0, world.rod)
+			if sounds.size() == before or tick % 13 not in [8, 9, 10]:
+				continue
+			var boot: Vector2 = art.to_global(art._foot(sounds.back()) + Vector2(0, 2))
+			var print_center: Vector2 = world._footprints.to_global(world._footprints._prints.back().position)
+			_check(boot.is_equal_approx(print_center), "Planted boot moved off its print")
+		_check(sounds.size() == before + 4, "Footsteps drifted from travel")
+		_check(sounds.slice(before) == [false, true, false, true], "Boot order changed")
+	world._footprints.stepped.disconnect(record)

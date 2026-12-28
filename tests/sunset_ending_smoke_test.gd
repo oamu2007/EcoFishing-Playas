@@ -102,6 +102,9 @@ func _install_net() -> void:
 	_world.shop.coins += 1000
 	for index: int in _world.shop.cleanup_projects.size():
 		_check(_world.shop.buy_cleanup(index), "Could not fund cleanup for ending fixture")
+	for item: OceanTrash in _world.trash_manager.items.duplicate():
+		item.attach_to(_world, Vector2.ZERO)
+		item.finish_collection()
 	_check(_world.shop.buy_offshore_net(), "Could not install net for ending fixture")
 
 

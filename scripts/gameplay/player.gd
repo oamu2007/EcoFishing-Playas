@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+signal boot_landed(left: bool, contact: Vector2, direction: Vector2)
+
 const AnglerArt = preload("res://scripts/gameplay/angler_art.gd")
 
 @export_range(50.0, 500.0, 10.0) var movement_speed: float = 220.0
@@ -19,17 +21,13 @@ func _process(delta: float) -> void:
 	var half_width: float = get_viewport_rect().size.x / (2.0 * _camera.zoom.x)
 	var cast_lead: float = fishing_rod.position.x + fishing_rod.maximum_cast_range + fishing_view_margin - half_width
 	_camera.position.x = maxf(_minimum_camera_lead, cast_lead)
-	_update_art(delta, get_real_velocity() * delta if not velocity.is_zero_approx() else Vector2.ZERO)
+	_angler.follow_player(delta, get_real_velocity() if not velocity.is_zero_approx() else Vector2.ZERO, fishing_rod)
 
 
 func _ready() -> void:
+	_angler.boot_landed.connect(boot_landed.emit)
 	# Sample the rod after its aiming pivot has updated for the frame.
 	fishing_rod.process_priority = process_priority - 1
-
-
-func _update_art(delta: float, movement: Vector2) -> void:
-	var grip: Vector2 = to_local(fishing_rod.get_grip_position())
-	_angler.follow_player(delta, movement, fishing_rod.get_aim_direction(), grip, fishing_rod.state)
 
 
 func _physics_process(_delta: float) -> void:
@@ -45,3 +43,6 @@ func _physics_process(_delta: float) -> void:
 	var load_multiplier: float = sack.movement_multiplier if sack != null else 1.0
 	velocity = input_direction * movement_speed * load_multiplier
 	move_and_slide()
+	var travel: Vector2 = get_position_delta()
+	if not travel.is_zero_approx():
+		_angler.advance_step(travel)

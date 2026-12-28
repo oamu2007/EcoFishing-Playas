@@ -243,6 +243,31 @@ func _play_session(window: String) -> void:
 		print("Ingress %.1f px/s, cadence %.1fs. Starter arrivals %.1fs apart on average, longest %.1fs (%d observed)." % [_world.trash_manager.arrival_speed, _world.trash_manager.arrival_interval, mean_gap, longest_gap, _new_starter_times.size()])
 	if OS.get_cmdline_user_args().has("--ending"):
 		await _complete_ending()
+		await _stock_and_throw()
+
+
+func _stock_and_throw() -> void:
+	while _shop.coins < _shop.bait_cost:
+		if not await _catch_fish() or not await _sell():
+			return
+	if not await _open_shop():
+		return
+	_click_button(_panel.get_node("%Buy"))
+	await process_frame
+	var offer: Control = _panel.get_node("%BaitOffer")
+	var button: Button = offer.find_children("*", "Button", true, false)[0]
+	var scroll: ScrollContainer = _panel.get_node("%BuyScroll")
+	scroll.ensure_control_visible(button)
+	await process_frame
+	var before: int = _shop.coins
+	_click_button(button)
+	_check(_shop.bait_stock == 1 and _shop.coins == before - _shop.bait_cost, "Bait purchase failed")
+	_click_button(_panel.get_node("%Close"))
+	await _walk_to_shore()
+	var point: Vector2 = _rod.global_position + Vector2(160, 0)
+	_mouse_click(_rod.get_canvas_transform() * point, MOUSE_BUTTON_RIGHT)
+	_check(_shop.bait_stock == 0 and _world.bait.visible and _world.bait.global_position.distance_to(point) < 1.0, "Right-click did not deploy one dose")
+	print("Bait thrown at %.1fs with %d gold left" % [_seconds_since(_start_ticks), _shop.coins])
 
 
 func _complete_ending() -> void:
@@ -279,16 +304,17 @@ func _purchase_and_watch_net() -> bool:
 	var price: int = _shop.offshore_net_cost
 	if not await _fund(price):
 		return false
+	if not await _reach_clean_water():
+		return false
+	if _sack.item_count > 0 and not await _sell():
+		return false
+	print("Wallet %d after %d trash-only trips, pollution %d%%" % [_shop.coins, _sale_trips, _world.pollution.current_pollution])
 	var net: Node2D = _world.get_node("OffshoreNet")
 	var old_debris: Array[OceanTrash] = []
-	for frame: int in 1400:
-		for item: OceanTrash in _world.trash_manager.items:
-			if item.in_water and item.global_position.x < net.global_position.x:
-				old_debris.append(item)
-		if not old_debris.is_empty():
-			break
-		await physics_frame
-	if not _check(not old_debris.is_empty() and _world.pollution.floating_points > 0, "The net purchase had no existing floating pollution to remove"):
+	for item: OceanTrash in _world.trash_manager.items:
+		if item.in_water and item.global_position.x < net.global_position.x:
+			old_debris.append(item)
+	if not _check(_world.pollution.current_pollution < 10, "Rebound closed the purchase window"):
 		return false
 	var before: int = _shop.coins
 	var intercepted: Dictionary[int, int] = {}
@@ -311,10 +337,11 @@ func _purchase_and_watch_net() -> bool:
 	for sale_value: int in intercepted.values():
 		net_earnings += sale_value
 	var meter: ProgressBar = _session.get_node("HUD/ProgressPanel/Margin/Readouts/PollutionBar")
-	_check(is_instance_valid(old_debris.front()) and _world.trash_manager.items.has(old_debris.front()), "Installation removed earlier shoreward debris")
+	for piece: OceanTrash in old_debris:
+		_check(is_instance_valid(piece) and _world.trash_manager.items.has(piece), "Installation removed earlier shoreward debris")
 	_check(_shop.coins == before - price + net_earnings and _coin_amount.text == "%d gold" % _shop.coins, "Visible wallet did not reconcile with intercepted sales")
 	_check(is_zero_approx(_water.displayed_pollution) and meter.value == 0.0 and _visible_ambient_count() == 6, "Water, HUD, or fish did not settle at clean conditions")
-	print("Stable 0%% after %d net interceptions (+%d gold), with earlier debris still in the water" % [intercepted.size(), net_earnings])
+	print("Stable 0%% after %d net interceptions (+%d gold)" % [intercepted.size(), net_earnings])
 	return _check(intercepted.size() >= 3, "The net did not intercept recurring arrivals")
 
 
@@ -649,7 +676,7 @@ func _click_button(button: Button) -> void:
 	_mouse_click(button.get_global_rect().get_center())
 
 
-func _mouse_click(point: Vector2) -> void:
+func _mouse_click(point: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
 	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
 	motion.position = point
 	motion.global_position = point
@@ -658,7 +685,7 @@ func _mouse_click(point: Vector2) -> void:
 		var click: InputEventMouseButton = InputEventMouseButton.new()
 		click.position = point
 		click.global_position = point
-		click.button_index = MOUSE_BUTTON_LEFT
+		click.button_index = button
 		click.pressed = is_pressed
 		root.push_input(click, true)
 

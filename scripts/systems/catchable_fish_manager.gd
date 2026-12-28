@@ -25,6 +25,8 @@ const SaveData = preload("res://scripts/systems/save_data.gd")
 @export var swim_speed: Vector2 = Vector2(1.15, 1.60)
 @export var minimum_spacing: float = 82.0
 
+const BaitScript = preload("res://scripts/gameplay/barnacle_bait.gd")
+var bait: BaitScript
 var fish: Array[CatchableFish] = []
 var _pollution: PollutionSystem
 var _rod: FishingRod
@@ -153,7 +155,8 @@ func _roll_species() -> FishSpecies:
 	for species: FishSpecies in species_catalog:
 		if species != null and species.spawn_weight > 0.0:
 			choices.append(species)
-			weights.append(species.spawn_weight)
+			var boosted: bool = species.species_id == &"california_sheephead" and bait != null and bait.remaining > 0.0
+			weights.append(bait.sheephead_weight if boosted else species.spawn_weight)
 	if choices.is_empty():
 		return null
 	return choices[_rng.rand_weighted(weights)]

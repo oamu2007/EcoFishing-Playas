@@ -59,6 +59,7 @@ func _exercise() -> void:
 	world.sack.remove_entries(world.sack.entries())
 	await create_timer(0.65).timeout
 	_land_fixture_fish(world, reveal, KEY_1, small_scale)
+	await create_timer(0.3).timeout
 	_check(reveal.visible and _cues.count(AudioScript.Cue.FISH_DISCOVERY) == 1 and root.gui_get_focus_owner() == reveal.get_node("%Continue"), "First common fish did not reveal once with focused Continue")
 	var common_background: Color = reveal.get_node("%Illustration").color
 	var small_reveal_scale: float = reveal.get_node("%FishArt").scale.x
@@ -80,9 +81,11 @@ func _exercise() -> void:
 	_check(not reveal.visible and not pause.visible and world.can_process(), "Escape did not dismiss discovery cleanly")
 	await create_timer(0.65).timeout
 	_land_fixture_fish(world, reveal, KEY_2, large_scale)
+	await create_timer(0.3).timeout
 	_check(not reveal.visible and world.sack.fish_count == 2 and _cues.count(AudioScript.Cue.FISH_DISCOVERY) == 1, "Repeat common catch replayed discovery or lost its catch")
 	await create_timer(0.65).timeout
 	_land_fixture_fish(world, reveal, KEY_3)
+	await create_timer(0.3).timeout
 	_check(reveal.visible and reveal.get_node("%Rarity").text == "Trophy catch" and reveal.get_node("%Illustration").color != common_background and _cues.count(AudioScript.Cue.TROPHY_DISCOVERY) == 1, "The trophy did not get its distinct reveal and cue")
 	await process_frame
 	var button: Button = reveal.get_node("%Continue")
@@ -94,6 +97,7 @@ func _exercise() -> void:
 	world.sack.remove_entries(world.sack.entries())
 	await create_timer(1.1).timeout
 	_land_fixture_fish(world, reveal, KEY_3)
+	await create_timer(0.3).timeout
 	_check(not reveal.visible and _cues.count(AudioScript.Cue.TROPHY_DISCOVERY) == 1, "Repeat trophy replayed the discovery")
 	world.shop.sell_all()
 	var trash_ids: Array[StringName] = []
@@ -117,6 +121,7 @@ func _exercise() -> void:
 	world = session.get_node("World")
 	reveal = session.get_node("FishReveal")
 	_land_fixture_fish(world, reveal, KEY_2, large_scale)
+	await create_timer(0.3).timeout
 	_check(reveal.visible and world.sack.fish_count == 1 and _cues.count(AudioScript.Cue.FISH_DISCOVERY) == 2, "Start fresh did not reset discoveries")
 	_check(reveal.get_node("%FishArt").scale.x > small_reveal_scale * 1.2, "Two lengths of the same species looked the same in the reveal")
 	_key(KEY_ENTER)
